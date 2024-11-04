@@ -36,14 +36,13 @@ const LoginForm = () => {
         })
           .then(res => {
             setLoading(false)
-            const { data } = res
-            let menuData = data.menuList;
+            let menuData = res.menuList;
             console.log(res, '222');
             localStorage.setItem('menuList', JSON.stringify(menuData));
             dispatch(setMenuListState({ menuList: menuData }));
-            dispatch(setUserInfoState({ ...data.userInfo }));
-            dispatch(setButtonListState({ buttonList: data.buttonList }));
-            localStorage.setItem('token', data.userInfo.token);
+            dispatch(setUserInfoState({ ...res.userInfo }));
+            dispatch(setButtonListState({ buttonList: res.buttonList }));
+            localStorage.setItem('token', res.userInfo.token);
             dispatch(setBreadcrumbState({ title: '首页', menuName: '首页' }))
             navigate('/')
 

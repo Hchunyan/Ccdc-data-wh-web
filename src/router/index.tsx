@@ -9,7 +9,8 @@ const Account = lazy(() => import('../views/account')) // 账号管理
 const Inquiry = lazy(() => import('../views/inquiryManagement')) // 询单管理
 const AddInquiry = lazy(() => import('../views/inquiryManagement/addInquiry')) // 添加询单
 const Stream = lazy(() => import('../views/industrialChain/stream')) // 产品上下游
-const AddProduct = lazy(() => import('../views/industrialChain/stream/addProduct')) // 添加产品
+const AddProduct = lazy(() => import('../views/industrialChain/stream/addProduct'))
+const Industry = lazy(() => import('../views/industrialChain/industry')) // 产业链图谱// 添加产品
 const DetailsProduct = lazy(() => import('../views/industrialChain/stream/detailsProduct'))// 详情页
 const IndustryChainGraph = lazy(() => import('../views/industrialChain/industryChainGraph/index'))// 产业链图谱
 const routerList: PartialRouteObject[] = [
@@ -48,6 +49,10 @@ const routerList: PartialRouteObject[] = [
       {
         path: '/detailsProduct',
         element: <DetailsProduct />
+      },
+      {
+        path: '/industryClassify',
+        element: <Industry />
       },
       {
         path: '/industryChainGraph',

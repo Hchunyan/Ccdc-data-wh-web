@@ -49,10 +49,10 @@ const Account = () => {
       align: 'center',
       render: (text, record) => (
         <Space size="middle">
-          {buttonList.includes('/user/update') ? <Button type="link" onClick={() => edit(record)}>
+          {buttonList.includes('/updateUser') ? <Button type="link" onClick={() => edit(record)}>
             编辑
           </Button> : ''}
-          {buttonList.includes('/user/delete') ? <Button type="link" onClick={() => deleteAccount(record)}>
+          {buttonList.includes('/deleteUser') ? <Button type="link" onClick={() => deleteAccount(record)}>
             删除
           </Button> : ''}
         </Space>
@@ -144,8 +144,8 @@ const Account = () => {
       <div className="account">
         <AddAccount visible={visible} detailsData={accountItem} companyId={companyId} userId={userId} onCreate={handleOnCreate} onCancel={() => setVisible(false)}></AddAccount>
         <div className="header-btn">
-          {buttonList.includes('/user/add') ? <Button type="primary" onClick={add}>新增</Button> : ''}
-          {buttonList.includes('/user/delete') ? <Button type="primary" onClick={deleteAccounts}>删除</Button> : ''}
+          {buttonList.includes('/addUser') ? <Button type="primary" onClick={add}>新增</Button> : ''}
+          {buttonList.includes('/deleteUser') ? <Button type="primary" onClick={deleteAccounts}>删除</Button> : ''}
         </div>
         <Table
           bordered

@@ -27,10 +27,10 @@ const Role = () => {
       align: 'center',
       render: (text, record) => (
         <Space size="middle">
-          {buttonList.includes('/role/update') ? <Button type="link" onClick={() => edit(record)}>
+          {buttonList.includes('/updateRole') ? <Button type="link" onClick={() => edit(record)}>
             编辑
           </Button> : ''}
-          {buttonList.includes('/role/delete') ? <Button type="link" onClick={() => deleteRole(record)}>
+          {buttonList.includes('/deleteRole') ? <Button type="link" onClick={() => deleteRole(record)}>
             删除
           </Button> : ''}
         </Space>
@@ -123,8 +123,8 @@ const Role = () => {
       <div className="role">
         <AddRole visible={visible} detailsData={roleItem} companyId={companyId} onCreate={handleOnCreate} onCancel={() => setVisible(false)}></AddRole>
         <div className="header-btn">
-          {buttonList.includes('/role/add') ? <Button type="primary" onClick={add}>新增</Button> : ''}
-          {buttonList.includes('/role/delete') ? <Button type="primary" onClick={deleteRoles}>删除</Button> : ''}
+          {buttonList.includes('/addRole') ? <Button type="primary" onClick={add}>新增</Button> : ''}
+          {buttonList.includes('/deleteRole') ? <Button type="primary" onClick={deleteRoles}>删除</Button> : ''}
         </div>
         <Table
           bordered
