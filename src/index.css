@@ -1,0 +1,93 @@
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.ant-tooltip {
+  min-width: 250px !important;
+  max-width: 600px !important;
+}
+
+.ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn a {
+  color: #1890ff;
+}
+
+.ant-tabs-tab-btn a {
+  color: #333;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+}
+
+.ant-select {
+  /* width: 174px!important; */
+}
+
+.queryFrom {
+  min-height: 60px;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 15px;
+}
+
+.queryFrom .ant-form .ant-form-item {
+  margin: 15px 0;
+  padding-left: 15px;
+}
+
+.queryFrom .queryBtn {
+  width: 160px;
+}
+
+.queryFrom .queryBtn .ant-btn {
+  margin-left: 15px;
+}
+
+.header-btn {
+  position: absolute;
+  right: 20px;
+  top: -50px;
+}
+
+.header-btn button {
+  margin-left: 15px;
+}
+
+.ant-dropdown-show-arrow.ant-dropdown-placement-bottomLeft,
+.ant-dropdown-show-arrow.ant-dropdown-placement-bottom,
+.ant-dropdown-show-arrow.ant-dropdown-placement-bottomRight {
+  top: .7rem !important;
+}
+
+.ant-input:-internal-autofill-previewed {
+  -webkit-text-fill-color: #333 !important;
+  transition: background-color 5000s ease-in-out 0s !important;
+  background-color: #fff !important;
+}
+
+.ant-input:-internal-autofill-selected {
+  -webkit-text-fill-color: #333 !important;
+  transition: background-color 5000s ease-in-out 0s !important;
+  background-color: #fff !important;
+}
+
+.ant-input:-webkit-autofill {
+  box-shadow: 0 0 0px 1000px transparent inset !important;
+  background-color: #fff !important;
+}
