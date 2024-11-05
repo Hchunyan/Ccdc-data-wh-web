@@ -10,7 +10,7 @@ import { useNavigate } from 'react-router-dom';
 import { setBreadcrumbState } from 'store/slice/title';
 import { setCompanyIdState } from 'store/slice/companyId';
 import { setUserInfoState } from 'store/slice/userInfo';
-import logo from 'assets/logo.png'
+import logo from 'assets/bg.png'
 import { setButtonListState } from 'store/slice/buttonList';
 import { log } from 'console';
 const layout = {
@@ -113,166 +113,11 @@ const LoginForm = () => {
       document.removeEventListener('keydown', onkeydown);
     };
   }, [countdown]);
-  // const echartsTree = [
-  //   {
-  //     componentName: "",
-  //     icon: null,
-  //     id: "003",
-  //     name: "仪表板",
-  //     url: "",
-  //     menuVOS: [
-  //       {
-  //         id: "003001", 
-  //         name: "数据概况", 
-  //         componentName: "", 
-  //         url: "", 
-  //         icon: null, 
-  //         menuVOS:[
-  //           {
-  //             componentName: "",
-  //             icon: null,
-  //             id: "003001001",
-  //             menuVOS: [],
-  //             name: "数据概览",
-  //             url: "/dataOverview"
-  //           },
-  //           {
-  //             componentName: "",
-  //             icon: null,
-  //             id: "003001002",
-  //             menuVOS: [],
-  //             name: "客户 / GMV / 交易额",
-  //             url: "/info"
-  //           },
-  //           {
-  //             componentName: "",
-  //             icon: null,
-  //             id: "003001003",
-  //             menuVOS: [],
-  //             name: "交易额",
-  //             url: "/tradeMoney"
-  //           }
-  //         ]
-  //       },
-  //       {
-  //         id: "004001", 
-  //         name: "业务数据", 
-  //         componentName: "", 
-  //         url: "", 
-  //         icon: null, 
-  //         menuVOS:[
-  //           {
-  //             componentName: "",
-  //             icon: null,
-  //             id: "004001001",
-  //             menuVOS: [],
-  //             name: "用户行为实时跟踪",
-  //             url: "/userRealTime"
-  //           },
-  //           {
-  //             componentName: "",
-  //             icon: null,
-  //             id: "004001002",
-  //             menuVOS: [],
-  //             name: "商品热度",
-  //             url: "/commodityHeat"
-  //           },
-  //           {
-  //             componentName: "",
-  //             icon: null,
-  //             id: "004001003",
-  //             menuVOS: [],
-  //             name: "价格行情",
-  //             url: "/priceQuotation"
-  //           },
-  //           {
-  //             componentName: "",
-  //             icon: null,
-  //             id: "004001004",
-  //             menuVOS: [],
-  //             name: "订单分布",
-  //             url: "/orderDistribution"
-  //           }
-  //         ]
-  //       },
-  //       {
-  //         id: "005001", 
-  //         name: "合作标杆及客户反馈", 
-  //         componentName: "", 
-  //         url: "/cooperationBenchmark", 
-  //         icon: null,
-  //         menuVOS: null,
-  //       },
-  //       {
-  //         id: "006001", 
-  //         name: "公司获奖情况", 
-  //         componentName: "", 
-  //         url: "/awardCertificate", 
-  //         icon: null,
-  //         menuVOS: null,
-  //       }
-  //     ]
-  //   }
-  // ]
-  // const echartsTree = [
-  //   {
-  //     name: '报表',
-  //     id: 'SubMenu',
-  //     icon: null,
-  //     menuVOS: [
-  //       {
-  //         type: 'group',
-  //         id:'jingying',
-  //         name: '经营概览',
-  //         menuVOS: [
-  //           {
-  //             name: '实时概况',
-  //             id: 'realTimeOverview',
-  //             url: "/realTimeOverview"
-  //           },
-  //           {
-  //             name: '客户分析',
-  //             id: 'customerAnalysis',
-  //             url: "/customerAnalysis"
-  //           },
-  //           {
-  //             name: '收入分析',
-  //             id: 'incomeAnalysis',
-  //             url: "/incomeAnalysis"
-  //           }
-  //         ],
-  //       }
-  //     ],
-  //   },
-  //   {
-  //     name: '账号权限',
-  //     id: 'AccountPermissions',
-  //     icon: null,
-  //     menuVOS: [
-  //       {
-  //         type: 'group',
-  //         id:'quanxian',
-  //         name: '权限管理',
-  //         menuVOS: [
-  //           {
-  //             name: '账号管理',
-  //             id: 'accountManagement',
-  //             url: "/account"
-  //           },
-  //           {
-  //             name: '角色管理',
-  //             id: 'roleManagement',
-  //             url: "/role"
-  //           }
-  //         ],
-  //       }
-  //     ],
-  //   },
-  // ]
   return (
     <LoginStyle>
       <div className="login">
-        <p><img src={logo} alt=''></img></p>
+        <p><img src="https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg" alt=''></img> <h1>芯化数库</h1> </p>
+        <span className='title'>芯化和云数据中心，化工产业数据、营销数据、舆情数据运营管理中心</span>
         <Form
           autoComplete="off"
           {...layout}

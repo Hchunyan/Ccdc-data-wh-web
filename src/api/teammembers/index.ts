@@ -149,7 +149,7 @@ export const apiUpdateLink = async (params: XhhyBaseData) => {
 * @param params
 */
 export const apiSelectOneLevelChainList = async (params: XhhyBaseData) => {
-  return await apiPost<XhhyBaseData, any>(`/poc/selectOneLevelChainList`, params)
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/selectOneLevelChainList`, params)
 }
 /**
 * 芯化智数-产业链-产业链图谱-根据分类编号查询下一级分类列表
@@ -261,7 +261,7 @@ export const apiDownLoadProductStreamTemplate = async (params: XhhyBaseData) => 
 * @param params
 */
 export const apiSelectProductStreamList = async (params: XhhyBaseData) => {
-  return await apiPost<XhhyBaseData, any>(`/poc/selectProductStreamList`, params)
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/selectEncyclopediaList`, params)
 }
 /**
 * 芯化智数-产业链-产品上下游-导出（产品上下游）
