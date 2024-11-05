@@ -1,10 +1,8 @@
 import React, { useState, useEffect } from 'react'
-import { Checkbox, Pagination, Table, Space, Tooltip, Button, message, Modal, Col, Row, Form, DatePicker, Select, Input } from 'antd'
+import { Checkbox, Table, Pagination, Tooltip, Button, message, Modal, Col, Row, Form, DatePicker, Select, Input } from 'antd'
 import { OrderManagementTableStyle, CanvasLineStyle } from './style'
-import type { CheckboxValueType } from 'antd/es/checkbox/Group';
-import bgimg5 from './../../../assets/icon/shouruo.png';
 import { PageParams, IReportItem, ITeammembersReportQuery } from 'model'
-import { apiDeleteProduct, apiCheckOrder, apiProductStreamExport, apiCancelOrder, apiSelectProductStreamList, apiSelectTeamList, apiSelectIncomeAnalysisOrderList, apiExportIncomeAnalysisOrderList, apiSelectStatCycleComboBox } from 'api'
+import { apiProductStreamExport, apiCancelOrder, apiSelectProductStreamList, apiSelectTeamList, apiSelectIncomeAnalysisOrderList, apiExportIncomeAnalysisOrderList, apiSelectStatCycleComboBox } from 'api'
 import { ColumnsType } from 'antd/lib/table'
 import { useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
@@ -30,6 +28,7 @@ const OrderManagementTable = ({ queryParams, onUpdated, onDetails, onUpdateOrder
   const { confirm } = Modal;
   let navigator = useNavigate();
   const dispatch = useDispatch();
+  const [totalSize, setTotalSize] = useState<number>(0);
   const [cycleTimelList, setCycleTimelList] = useState<Array<XhhyBaseVO>>([]);
   const breadcrumb = useSelector((state: RootState) => state.breadcrumbSlice);
   const buttonList = useSelector((state: RootState) => state.buttonListSlice.buttonList);
@@ -40,22 +39,12 @@ const OrderManagementTable = ({ queryParams, onUpdated, onDetails, onUpdateOrder
   const [pagination, setPagination] = useState<Pagination>({ totalSize: 0 });
   const [pageParams, setPageParams] = useState<PageParams>({ pageSize: 10, pageNumber: 1 });
   const [selectedRowKeysList, setSelectedRowKeysList] = useState([] as any);
-
+  const [loading, setLoading] = useState<boolean>(false);
 
   // 刷新
   const handleSubmit = () => {
     form.validateFields().then(params => {
       console.log('values', params);
-      if (params.rangePicker) {
-        params.rangePicker = [params.rangePicker[0].format('YYYY-MM-DD'), params.rangePicker[1].format('YYYY-MM-DD')]
-        params.addDateBegin = params.rangePicker[0];
-        params.addDateEnd = params.rangePicker[1];
-      }
-      if (params.rangePicker2) {
-        params.rangePicker2 = [params.rangePicker2[0].format('YYYY-MM-DD'), params.rangePicker2[1].format('YYYY-MM-DD')]
-        params.lastUpdateDateBegin = params.rangePicker2[0];
-        params.lastUpdateDateEnd = params.rangePicker2[1];
-      }
       let pageParams = { pageNumber: 1, pageSize: 10 }
       setParamsQuery(params)
       setPageParams(pageParams)
@@ -107,7 +96,7 @@ const OrderManagementTable = ({ queryParams, onUpdated, onDetails, onUpdateOrder
       <div className="RealTimeListqueryFrom">
         <Form autoComplete="off" form={form} name="horizontal_login" ref={formRef} layout="inline">
           <Form.Item
-            name="productName"
+            name="molName"
             label="产品名称"
           >
             <Input autoComplete="off" placeholder="请输入产品名称" />
@@ -125,9 +114,14 @@ const OrderManagementTable = ({ queryParams, onUpdated, onDetails, onUpdateOrder
           <div>已选<span style={{ color: '#0055ff' }}>{selectedRowKeysList.length}</span>项</div>
           <div className='eleExport' onClick={() => getExportIncomeAnalysisOrderList()}>导出</div>
         </div> : <div className='choxSeleBox'>
-          <div>共筛选出<span style={{ color: '#0055ff' }}>{pagination.totalSize}</span>个结果</div></div>}
+          <div>为您找到相关结果约<span style={{ color: '#0055ff' }}>{pagination.totalSize}</span>个</div></div>}
         <CanvasLineStyle>
-          <IndustryChainComponent></IndustryChainComponent>
+          <IndustryChainComponent pageData={teamManagementList}
+            totalSize={pagination.totalSize}
+            pageParams={pageParams}
+            setPageParams={setPageParams}
+            loading={loading}
+            buttonList={buttonList}  ></IndustryChainComponent>
         </CanvasLineStyle >
       </div >
     </OrderManagementTableStyle >

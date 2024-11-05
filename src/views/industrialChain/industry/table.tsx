@@ -144,7 +144,7 @@ const SelectOneLevelChainTable = ({ queryParams, onUpdated, onDetails }: Props) 
       fixed: 'right',
       render: (text, record) => (
         <div>
-          {buttonList.includes('/selectChainTree') && record.parentCode == '0' ? <PartitionOutlined style={{ padding: '5px', fontSize: '16px', color: '#0055ff', cursor: 'pointer' }} onClick={() => DetailsMember(record)} /> : ''}
+          {buttonList.includes('/selectOneLevelChainList') && record.parentCode == '0' ? <PartitionOutlined style={{ padding: '5px', fontSize: '16px', color: '#0055ff', cursor: 'pointer' }} onClick={() => DetailsMember(record)} /> : ''}
         </div>
       )
     }
@@ -570,7 +570,7 @@ const SelectOneLevelChainTable = ({ queryParams, onUpdated, onDetails }: Props) 
         {selectedRowKeysList.length > 0 ?
           <div className='choxSeleBox'>
             <div>已选<span style={{ color: '#0055ff' }}>{selectedRowKeysList.length}</span>项</div>
-            {buttonList.includes('/industryExport') ? <div className='eleExport' onClick={() => getExportIncomeAnalysisOrderList()}>导出</div> : ''}
+            {buttonList.includes('/exportEncyData') ? <div className='eleExport' onClick={() => getExportIncomeAnalysisOrderList()}>导出</div> : ''}
           </div> : <div className='choxSeleBox'>
             <div>共筛选出<span style={{ color: '#0055ff' }}>{pagination.totalSize}</span>个结果</div></div>
         }

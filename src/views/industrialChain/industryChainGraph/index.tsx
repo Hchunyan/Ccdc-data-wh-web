@@ -30,7 +30,7 @@ const IndustryChainGraph: React.FC = () => {
 
   let colors = ["#9C27B0", "#FF4081"];
   const DetailsMember = () => {
-    navigator(`/industry`);
+    navigator(`/industryClassify`);
     dispatch(setBreadcrumbState({ title: breadcrumb.title, menuName: ' 产业链 / 产业链图谱' }))
   }
   const handleFiltersSubmit = (value: IReportQuery) => {

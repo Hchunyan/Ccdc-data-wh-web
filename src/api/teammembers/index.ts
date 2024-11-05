@@ -156,42 +156,42 @@ export const apiSelectOneLevelChainList = async (params: XhhyBaseData) => {
 * @param params
 */
 export const apiSelectNextLevelChainByCode = async (params: XhhyBaseData) => {
-  return await apiPost<XhhyBaseData, any>(`/poc/selectNextLevelChainByCode`, params)
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/selectNextLevelChainByCode`, params)
 }
 /**
 * 芯化智数-产业链-产业链图谱-是否显示
 * @param params
 */
 export const apiIndustryDisplay = async (params: XhhyBaseData) => {
-  return await apiPost<XhhyBaseData, any>(`/poc/industryDisplay`, params)
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/industryDisplay`, params)
 }
 /**
 * 芯化智数-产业链-产业链图谱-导出（产业链图谱）
 * @param params
 */
 export const apiIndustryExport = async (params: XhhyBaseData) => {
-  return await apiPost<XhhyBaseData, any>(`/poc/industryExport`, params)
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/industryExport`, params)
 }
 /**
 * 芯化智数-产业链-产业链图谱-删除节点
 * @param params
 */
 export const apiDeleteChainCode = async (params: XhhyBaseData) => {
-  return await apiPost<XhhyBaseData, any>(`/poc/deleteChainCode`, params)
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/deleteChainCode`, params)
 }
 /**
 * 芯化智数-产业链-产业链图谱-批量导入（产业链图谱）
 * @param params
 */
 export const apiIndustryUpload = async (params: XhhyBaseData) => {
-  return await apiPost<XhhyBaseData, any>(`/poc/industryUpload`, params)
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/industryUpload`, params)
 }
 /**
 * 芯化智数-产业链-产业链图谱-批量导入模板下载（产业链图谱）
 * @param params
 */
 export const apiDownLoadIndustryTemplate = async (params: XhhyBaseData) => {
-  return await apiPost<XhhyBaseData, any>(`/poc/downLoadIndustryTemplate`, params)
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/downLoadIndustryTemplate`, params)
 }
 /**
 * 芯化智数-产业链-产业链图谱-产业链图谱关系结构搜索联想
@@ -233,28 +233,28 @@ export const apiAddChainChildCode = async (params: XhhyBaseData) => {
 * @param params
 */
 export const apiSelectChainTree = async (params: XhhyBaseData) => {
-  return await apiPost<XhhyBaseData, any>(`/poc/selectChainTree`, params)
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/selectChainTree`, params)
 }
 /**
 * 芯化智数-产业链-产业链图谱-拉取导入记录列表
 * @param params
 */
 export const apiSelectImportRecordList = async (params: XhhyBaseData) => {
-  return await apiPost<XhhyBaseData, any>(`/poc/selectImportRecordList`, params)
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/selectImportRecordList`, params)
 }
 /**
 * 芯化智数-产业链-产品上下游-批量导入（产品上下游）
 * @param params
 */
 export const apiProductStreamUpload = async (params: XhhyBaseData) => {
-  return await apiPost<XhhyBaseData, any>(`/poc/productStreamUpload`, params)
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/productStreamUpload`, params)
 }
 /**
 * 芯化智数-产业链-产品上下游-批量导入模板下载（产品上下游）
 * @param params
 */
 export const apiDownLoadProductStreamTemplate = async (params: XhhyBaseData) => {
-  return await apiPost<XhhyBaseData, any>(`/poc/downLoadProductStreamTemplate`, params)
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/downLoadProductStreamTemplate`, params)
 }
 /**
 * 芯化智数-产业链-产品上下游-拉取产品上下游列表
@@ -268,91 +268,91 @@ export const apiSelectProductStreamList = async (params: XhhyBaseData) => {
 * @param params
 */
 export const apiProductStreamExport = async (params: XhhyBaseData) => {
-  return await apiPost<XhhyBaseData, any>(`/poc/productStreamExport`, params)
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/productStreamExport`, params)
 }
 /**
 * 芯化智数-产业链-产品上下游-删除产品信息
 * @param params
 */
 export const apiDeleteProduct = async (params: XhhyBaseData) => {
-  return await apiPost<XhhyBaseData, any>(`/poc/deleteProduct`, params)
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/deleteProduct`, params)
 }
 /**
 * 芯化智数-产业链-产品上下游-拉取产品上下游详情（基本信息、规格明细）
 * @param params
 */
 export const apiSelectProductStreamDetailBasic = async (params: XhhyBaseData) => {
-  return await apiPost<XhhyBaseData, any>(`/poc/selectProductStreamDetailBasic`, params)
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/selectProductStreamDetailBasic`, params)
 }
 /**
 * 拉取商品详情
 * @param params
 */
 export const apiSelectGoodsDetail = async (params: XhhyBaseData) => {
-  return await apiPost<XhhyBaseData, any>(`/poc/goodsManage/selectGoodsDetail`, params)
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/goodsManage/selectGoodsDetail`, params)
 }
 /**
 * 芯化智数-产业链-产品上下游-拉取产品上下游详情（产品上下游）
 * @param params
 */
 export const apiSelectProductStreamDetailList = async (params: XhhyBaseData) => {
-  return await apiPost<XhhyBaseData, any>(`/poc/selectProductStreamDetailList`, params)
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/selectProductStreamDetailList`, params)
 }
 /**
 * 芯化智数-产业链-产品上下游-引用百科信息(精确搜索百科产品信息)
 * @param params
 */
 export const apiSearchEncyData = async (params: XhhyBaseData) => {
-  return await apiPost<XhhyBaseData, any>(`/poc/searchEncyData`, params)
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/searchEncyData`, params)
 }
 /**
 * 芯化智数-产业链-产品上下游-新增产品信息
 * @param params
 */
 export const apiAddProduct = async (params: XhhyBaseData) => {
-  return await apiPost<XhhyBaseData, any>(`/poc/addProduct`, params)
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/addProduct`, params)
 }
 /**
 * 芯化智数-产业链-产品上下游-添加上游产品搜索联想
 * @param params
 */
 export const apiSelectUpProductList = async (params: XhhyBaseData) => {
-  return await apiPost<XhhyBaseData, any>(`/poc/selectUpProductList`, params)
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/selectUpProductList`, params)
 }
 /**
 * 芯化智数-产业链-产品上下游-更新产品信息
 * @param params
 */
 export const apiUpdateProduct = async (params: XhhyBaseData) => {
-  return await apiPost<XhhyBaseData, any>(`/poc/updateProduct`, params)
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/updateProduct`, params)
 }
 /**
 * 芯化智数-产业链-产品上下游-是否显示（产品上下游）
 * @param params
 */
 export const apiProductStreamDisplay = async (params: XhhyBaseData) => {
-  return await apiPost<XhhyBaseData, any>(`/poc/productStreamDisplay`, params)
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/productStreamDisplay`, params)
 }
 /**
 * 芯化智数-产业链-产品上下游-添加上游
 * @param params
 */
 export const apiAddUpDownProduct = async (params: XhhyBaseData) => {
-  return await apiPost<XhhyBaseData, any>(`/poc/addUpDownProduct`, params)
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/addUpDownProduct`, params)
 }
 /**
 * 芯化智数-产业链-产品上下游-编辑上游
 * @param params
 */
 export const apiUpdateUpDownProduct = async (params: XhhyBaseData) => {
-  return await apiPost<XhhyBaseData, any>(`/poc/updateUpDownProduct`, params)
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/updateUpDownProduct`, params)
 }
 /**
 * 芯化智数-产业链-产品上下游-删除上游
 * @param params
 */
 export const apiDeleteUpDownProduct = async (params: XhhyBaseData) => {
-  return await apiPost<XhhyBaseData, any>(`/poc/deleteUpDownProduct`, params)
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/deleteUpDownProduct`, params)
 }
 /**
 * 芯化智数-产业链-产品上下游-拉取规格明细
