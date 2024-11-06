@@ -291,13 +291,6 @@ const HeadertPage = (props: Props) => {
             </Form.Item>
           </Form>
         </Modal>
-        <Dropdown overlay={menu}>
-          <a onClick={e => e.preventDefault()} className="headerCenterContent">
-            <Space>
-              <img src={bgimg} alt='' className="bgimg" />
-            </Space>
-          </a>
-        </Dropdown>
         <Dropdown menu={{ items }} className='headerCenterRight' placement="bottomRight" arrow>
           <div className="dropdownMain">
             <span className="userName">{nameHide(UserInfo.realName)}</span>

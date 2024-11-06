@@ -37,7 +37,7 @@ const OrderManagement: React.FC = () => {
   // }
   const addFun = () => {
     navigator('/addProduct');
-    dispatch(setBreadcrumbState({ title: breadcrumb.title, menuName: '产业链 / 产品上下游 / 新增' }))
+    dispatch(setBreadcrumbState({ title: breadcrumb.title, menuName: '产业链 / 22产品上下游 / 新增' }))
   }
   const getStatDateFun: any = (statDate: React.SetStateAction<string>) => {
     setStatDate(statDate)
@@ -88,7 +88,7 @@ const OrderManagement: React.FC = () => {
   const [minder, setMinder] = useState(null)
   const htmlContent = "../../.././../public/echarts.html";
   useEffect(() => {
-    dispatch(setBreadcrumbState({ title: breadcrumb.title, menuName: '产业链 / 产品上下游' }))
+    dispatch(setBreadcrumbState({ title: breadcrumb.title, menuName: '百科数据 / 百科分类' }))
     // console.log(999, buttonList);
   }, [minder])
   return (

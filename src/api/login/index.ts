@@ -24,21 +24,21 @@ export const apiLogin = async (params: ILoginRequest) => {
  * @param params
  */
 export const apiSendSmsInfo = async (params: any) => {
-  return await apiPost<any, any>(`/poc/auth/sendSmsInfo`, params)
+  return await apiPost<any, any>(`/datawhapi/sendSmsInfo`, params)
 }
 /**
  * 退出登录
  * @param params
  */
 export const apiLoginOut = async (params: XhhyRequest) => {
-  return await apiPost<XhhyRequest, XhhyResponse>(`/poc/auth/logout`, params)
+  return await apiPost<XhhyRequest, XhhyResponse>(`/datawhapi/logout`, params)
 }
 /**
  * 修改密码
  * @param params
  */
 export const apiUpdatePassword = async (params: XhhyRequest) => {
-  return await apiPost<XhhyRequest, XhhyResponse>(`/poc/auth/updatePassword`, params)
+  return await apiPost<XhhyRequest, XhhyResponse>(`/datawhapi/updatePassword`, params)
 }
 
 

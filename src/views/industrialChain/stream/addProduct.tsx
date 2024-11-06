@@ -32,6 +32,7 @@ const wrapImg = {
   background: '#fff',
   padding: '1px',
   marginBottom: '10px',
+
 };
 
 const AddProduct: React.FC = () => {
@@ -190,13 +191,13 @@ const AddProduct: React.FC = () => {
 
     setmolName(molName)
   }, []);  // 
-  const selectEncyclopeDetail = () => {
+  const selectEncyclopeDetail = (productName: string) => {
 
     // 获取传递的状态
     const { id } = location.state || {};
 
     try {
-      selectEncyclopediaDetail({ id }).then(res => {
+      selectEncyclopediaDetail({ id, productName }).then(res => {
         if (res) {
           setData(res);
           setmsdsData(res.msds)
@@ -218,6 +219,7 @@ const AddProduct: React.FC = () => {
     } catch (error) {
     }
   }
+
   const [formLayout, setFormLayout] = useState<LayoutType>('horizontal');
   const { basicInfo, formulaUrl, safelyInfo, properties, downstreamProduct, precursorProduct, precursorTotalProductNum, suppliersChinaNum, productsNum, description } = data || {};
   console.log(basicInfo, 'basicInfo');
@@ -288,7 +290,7 @@ const AddProduct: React.FC = () => {
           {/* 标签部分 */}
           <div className="tabsBox">
             <Tabs activeKey={activeTab} onChange={handleTabChange} tabPosition="top">
-              {tagsList.map((item, index) => (
+              {tagsList?.map((item, index) => (
                 <TabPane tab={item} key={String(index)}>
                 </TabPane>
               ))}
@@ -361,19 +363,19 @@ const AddProduct: React.FC = () => {
             <div style={styles.container}>
               {/* 化合物中文名称 */}
               <Text strong style={styles.label}>外观与性状</Text>
-              <Text style={styles.value}>{properties?.appearancePhysicalState}</Text>
+              <Text style={styles.value}>{properties?.appearancePhysicalState || '-'}</Text>
             </div>
 
             <div style={styles.container}>
               {/* Synonyms */}
               <Text strong style={styles.label}>折射率</Text>
-              <Text style={styles.value}>{properties?.density}</Text>
+              <Text style={styles.value}>{properties?.density || '-'}</Text>
             </div>
 
             <div style={styles.container}>
               {/* CAS No. */}
               <Text strong style={styles.label}>凝固点</Text>
-              <Text style={styles.value}>{properties?.boilingPoint}</Text>
+              <Text style={styles.value}>{properties?.boilingPoint || '-'}</Text>
             </div>
 
             <div style={styles.container}>
@@ -506,7 +508,7 @@ const AddProduct: React.FC = () => {
                 accordion
                 onChange={handleChange}
               >
-                {msdsData.map((item, index) => (
+                {msdsData?.map((item, index) => (
                   <Panel header={item.title} key={index + 1}>
                     <div
                       className="encyclopediaDescInfo"
@@ -676,7 +678,7 @@ const AddProduct: React.FC = () => {
                       }}
                       bordered={false}
                     >
-                      <Text>{item.molName}</Text>
+                      <Text onClick={() => selectEncyclopeDetail(item.molName)}> {item.molName}</Text>
                     </Card>
                   ))}
                 </div>
@@ -693,7 +695,7 @@ const AddProduct: React.FC = () => {
                       marginBottom: '20px',
                     }}
                   >
-                    <Text>{molName}</Text>
+                    <Text onClick={() => selectEncyclopeDetail(molName)}>{molName}</Text>
                   </div>
                 </div>
               </Col>
@@ -711,7 +713,7 @@ const AddProduct: React.FC = () => {
                       }}
                       bordered={false}
                     >
-                      <Text>{item.molName}</Text>
+                      <Text onClick={() => selectEncyclopeDetail(item.molName)}>{item.molName}</Text>
                     </Card>
                   ))}
                 </div>

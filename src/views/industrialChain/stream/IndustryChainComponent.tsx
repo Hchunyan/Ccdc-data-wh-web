@@ -15,11 +15,15 @@ const IndustryChainComponent: React.FC<IndustryChainComponentProps> = ({
   totalSize,
   pageParams,
   setPageParams,
+  updateMolName,
   loading,
   buttonList,
 }) => {
   const navigator = useNavigate();
-
+  const handleClick = (molName: string) => {
+    // 调用父组件传递过来的 handleSubmit 方法，并传递name参数
+    updateMolName(molName);
+  };
   // 更新分页
   const handlePageChange = (page: number, pageSize: number) => {
     setPageParams({ pageNumber: page, pageSize }); // 更新父组件的分页参数
@@ -55,20 +59,20 @@ const IndustryChainComponent: React.FC<IndustryChainComponentProps> = ({
               <div className={`box ${item.contactsVO && item.contactsVO.upList && item.contactsVO.upList.length === 0 ? 'leftSide' : ''}`}>
                 <div className="col left">
                   {item.precursorProduct?.map((UpIitem, indexUp) => (
-                    <div className="item" key={indexUp}>
+                    <div className="item" key={indexUp} onClick={() => handleClick(UpIitem.molName)}>
                       <span className="productVOName">{UpIitem.molName}</span>
                     </div>
                   ))}
                 </div>
                 <div className="col mid">
-                  <div className="item">
+                  <div className="item" onClick={() => handleClick(item.molName)}>
                     <span className="productVOName">{item.molName}</span>
                   </div>
                   <CanvasLine className="line-box" canvasId={`canvas${item.id}`} leftNum={item.precursorProduct.length} rightNum={item.downstreamProduct.length} />
                 </div>
                 <div className="col right">
                   {item.downstreamProduct?.map((DowIitem, indexDow) => (
-                    <div className="item" key={indexDow}>
+                    <div className="item" key={indexDow} onClick={() => handleClick(DowIitem.molName)}>
                       <span className="productVOName">{DowIitem.molName}</span>
                     </div>
                   ))}

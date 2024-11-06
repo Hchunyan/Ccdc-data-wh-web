@@ -10,12 +10,15 @@ export const LayoutStyle = styled('div')`
     /* overflow-y: hidden; */
     .logo{
       height: 1rem;
+      font-size: 24px;
       line-height: 1rem;
       text-align: center;
       border-bottom: 0.01rem solid #eee;
-      background: url(${logo}) no-repeat;
       background-position: center center;
       background-size: 50%;
+      img{
+       width:40px;
+      }
     }
     .ant-menu-inline{
       width: 200px;

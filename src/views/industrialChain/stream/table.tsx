@@ -41,25 +41,20 @@ const OrderManagementTable = ({ queryParams, onUpdated, onDetails, onUpdateOrder
   const [selectedRowKeysList, setSelectedRowKeysList] = useState([] as any);
   const [loading, setLoading] = useState<boolean>(false);
 
-  // 查询
-  const handleSubmit = () => {
-    setLoading(true); // 开始加载
-    form.validateFields().then(params => {
-      console.log('values', params);
-      let pageParams = { pageNumber: 1, pageSize: 10 };
-      setParamsQuery(params);
-      setPageParams(pageParams);
+  const handleSubmit = (molName: string) => {
+    form
+      .validateFields()
+      .then((params) => {
+        console.log('查询参数', params);
+        setParamsQuery({ ...params, molName });
+        setPageParams({ pageNumber: 1, pageSize: 10 });
 
-      // 模拟异步操作
-      setTimeout(() => {
-        // 处理请求，完成后关闭 loading
-        setLoading(false);
-        // getSelectTeamList(); // 调用实际的 API 请求
-      }, 2000);
-    }).catch(info => {
-      console.log('Validate Failed:', info);
-      setLoading(false); // 验证失败后关闭 loading
-    });
+        // 发起新的查询请求
+        getSelectTeamList({ ...params, ...pageParams });
+      })
+      .catch((info) => {
+        console.log('Validate Failed:', info);
+      });
   };
 
   // 收入分析-导出明细列表
@@ -69,15 +64,18 @@ const OrderManagementTable = ({ queryParams, onUpdated, onDetails, onUpdateOrder
       console.log('导出成功')
     })
   }
-  const getSelectTeamList = () => {
+  const getSelectTeamList = async (queryParams: any) => {
+    setLoading(true);  // 开始加载
     try {
-      apiSelectProductStreamList({ ...paramsQuery, ...pageParams }).then(res => {
-        setPagination({ totalSize: res.totalSize });
-        setTeamManagementList(res.pageData);
-      })
+      const res = await apiSelectProductStreamList(queryParams);
+      setPagination({ totalSize: res.totalSize });
+      setTeamManagementList(res.pageData);
     } catch (error) {
+      console.log('API请求失败:', error);
+    } finally {
+      setLoading(false);  // 请求完成，关闭 loading
     }
-  }
+  };
   const onReset = () => {
     formRef.current?.resetFields();
     let pageParams = { pageNumber: 1, pageSize: 10 }
@@ -89,12 +87,15 @@ const OrderManagementTable = ({ queryParams, onUpdated, onDetails, onUpdateOrder
     let pageParams = { pageNumber: page, pageSize: pageSize }
     setPageParams(pageParams)
   }
-  const onChange: DatePickerProps['onChange'] = (date, dateString) => {
-    console.log(date, dateString);
+  // 父组件通过子组件接收 molName 并更新表单
+  const updateMolName = (molName: string) => {
+    form.setFieldsValue({ molName })
+    handleSubmit(); // 更新 form 中的 molName 字段值
   };
   useEffect(() => {
-    getSelectTeamList();
-  }, [pageParams, queryParams])
+    // 页面加载时发起一次请求
+    getSelectTeamList({ ...pageParams });
+  }, []); // 只在初始化时触发
   return (
     <OrderManagementTableStyle>
       <div className="RealTimeListqueryFrom">
@@ -103,7 +104,7 @@ const OrderManagementTable = ({ queryParams, onUpdated, onDetails, onUpdateOrder
             name="molName"
             label="产品名称"
           >
-            <Input autoComplete="off" placeholder="请输入产品名称" />
+            <Input autoComplete="off" placeholder="请输入产品名称" allowClear />
           </Form.Item>
           <Form.Item label="" name="rangePicker">
             <div className="queryBtn">
@@ -133,7 +134,8 @@ const OrderManagementTable = ({ queryParams, onUpdated, onDetails, onUpdateOrder
           pageParams={pageParams}
           setPageParams={setPageParams}
           loading={loading}
-          buttonList={buttonList}  ></IndustryChainComponent>
+          buttonList={buttonList}
+          updateMolName={updateMolName}></IndustryChainComponent>
       </CanvasLineStyle >
     </OrderManagementTableStyle >
   )

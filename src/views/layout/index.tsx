@@ -33,7 +33,7 @@ const LayoutPage = () => {
   return (
     <LayoutStyle>
       <div className="menu">
-        <div className="logo"></div>
+        <div className="logo"> <img src="https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg" alt=''></img>芯化数库</div>
         <MenuPage menuList={menuList}></MenuPage>
       </div>
       <div className="content">
