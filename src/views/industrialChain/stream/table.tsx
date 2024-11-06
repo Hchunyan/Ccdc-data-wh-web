@@ -41,21 +41,25 @@ const OrderManagementTable = ({ queryParams, onUpdated, onDetails, onUpdateOrder
   const [selectedRowKeysList, setSelectedRowKeysList] = useState([] as any);
   const [loading, setLoading] = useState<boolean>(false);
 
-  // 刷新
+  // 查询
   const handleSubmit = () => {
+    setLoading(true); // 开始加载
     form.validateFields().then(params => {
       console.log('values', params);
-      let pageParams = { pageNumber: 1, pageSize: 10 }
-      setParamsQuery(params)
-      setPageParams(pageParams)
-      // getSelectTeamList();
-      try {
-      } catch (error) {
-      }
-    }).catch(info => {
-      console.log('Validate Failed:', info)
-    })
+      let pageParams = { pageNumber: 1, pageSize: 10 };
+      setParamsQuery(params);
+      setPageParams(pageParams);
 
+      // 模拟异步操作
+      setTimeout(() => {
+        // 处理请求，完成后关闭 loading
+        setLoading(false);
+        // getSelectTeamList(); // 调用实际的 API 请求
+      }, 2000);
+    }).catch(info => {
+      console.log('Validate Failed:', info);
+      setLoading(false); // 验证失败后关闭 loading
+    });
   };
 
   // 收入分析-导出明细列表
@@ -110,20 +114,27 @@ const OrderManagementTable = ({ queryParams, onUpdated, onDetails, onUpdateOrder
         </Form>
       </div>
       <div className='RealTimeListqueryFromTable'>
-        {selectedRowKeysList.length > 0 ? <div className='choxSeleBox'>
-          <div>已选<span style={{ color: '#0055ff' }}>{selectedRowKeysList.length}</span>项</div>
-          <div className='eleExport' onClick={() => getExportIncomeAnalysisOrderList()}>导出</div>
-        </div> : <div className='choxSeleBox'>
-          <div>为您找到相关结果约<span style={{ color: '#0055ff' }}>{pagination.totalSize}</span>个</div></div>}
-        <CanvasLineStyle>
-          <IndustryChainComponent pageData={teamManagementList}
-            totalSize={pagination.totalSize}
-            pageParams={pageParams}
-            setPageParams={setPageParams}
-            loading={loading}
-            buttonList={buttonList}  ></IndustryChainComponent>
-        </CanvasLineStyle >
-      </div >
+        {!loading && (
+          selectedRowKeysList.length > 0 ? (
+            <div className='choxSeleBox'>
+              <div>已选<span style={{ color: '#0055ff' }}>{selectedRowKeysList.length}</span>项</div>
+              <div className='eleExport' onClick={() => getExportIncomeAnalysisOrderList()}>导出</div>
+            </div>
+          ) : (
+            <div className='choxSeleBox'>
+              <div>为您找到相关结果约<span style={{ color: '#0055ff' }}>{pagination.totalSize}</span>个</div>
+            </div>
+          )
+        )}
+      </div>
+      <CanvasLineStyle>
+        <IndustryChainComponent pageData={teamManagementList}
+          totalSize={pagination.totalSize}
+          pageParams={pageParams}
+          setPageParams={setPageParams}
+          loading={loading}
+          buttonList={buttonList}  ></IndustryChainComponent>
+      </CanvasLineStyle >
     </OrderManagementTableStyle >
   )
 

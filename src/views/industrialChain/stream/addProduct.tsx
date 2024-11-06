@@ -1,14 +1,17 @@
-import React, { useState, useEffect } from 'react'
-import { Tag, Form, Input, Typography, DatePicker, Card, Layout, Image, Col, Tabs, Button, Carousel, Row } from 'antd'
+import React, { useState, useEffect, useRef } from 'react'
+import { Tag, Form, Input, Table, Typography, DatePicker, Card, Layout, Pagination, Image, Col, Tabs, Collapse, Row } from 'antd'
 import { message } from 'antd'
-
-import { selectEncyclopediaDetail } from 'api'
+import { PlusCircleOutlined, MinusCircleOutlined } from '@ant-design/icons';
+import { PlusOutlined, MinusOutlined, ArrowRightOutlined } from '@ant-design/icons';
+import { selectEncyclopediaDetail, selectSynthesisRouteList } from 'api'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { BASE_URLS } from 'config/const';
 import { useSelector } from 'react-redux';
 import { RootState } from 'store';
 import { AddProductStyle } from './style';
+import { log } from 'console';
+import { display } from 'html2canvas/dist/types/css/property-descriptors/display';
 const { RangePicker } = DatePicker;
 const { Header, Footer, Sider, Content } = Layout;
 const { TextArea } = Input;
@@ -19,40 +22,63 @@ const layout = {
   labelCol: { span: 5 },
   wrapperCol: { span: 16 },
 };
-
-const stylecontacts: React.CSSProperties = {
-  textAlign: "left",
+const wrapImg = {
+  width: '95px',
+  height: '95px',
+  lineHeight: '93px',
+  border: '1px solid #ddd',
+  overflow: 'hidden',
+  textAlign: 'left',
+  background: '#fff',
+  padding: '1px',
+  marginBottom: '10px',
 };
-const labelStyle: any = {
-  width: '30%',
-
-};
-const contactsName: React.CSSProperties = {
-  position: 'relative',
-  top: '5px',
-  display: 'inline-block',
-  marginRight: '10px',
-  width: '4px',
-  height: '20px',
-  background: '#408ae2',
-  fontSize: '16px'
-};
-
 
 const AddProduct: React.FC = () => {
-  // const { visible, onCancel, onCreate, detailsData, companyId, teamId } = props
   const buttonList = useSelector((state: RootState) => state.buttonListSlice.buttonList)
   const navigate = useNavigate()
   const dispatch = useDispatch();
   const { Title, Text } = Typography;
   const { TabPane } = Tabs;
   const [isAdd, setIsAdd] = useState(true);
+  const [seeMore, setSeeMore] = useState(false);
   const [loadings, setLoadings] = useState<boolean>(false);
+  const { Panel } = Collapse;
   const location = useLocation();
   const [form] = Form.useForm();
   const [searchParams] = useSearchParams();
+  const { Paragraph } = Typography;
   const url = BASE_URLS[process.env.REACT_APP_ENV];
   const token = localStorage.getItem('token');
+  const [activeKey, setActiveKey] = useState([]);
+  const [msdsData, setmsdsData] = useState([]);
+  const [rawMaterialList, setrawMaterialList] = useState([]);
+  const [compositioList, setcompositioList] = useState([]);
+  const [reactionDescriptionList, setreactionDescriptionList] = useState([]);
+  const [molName, setmolName] = useState([]);
+  const [viewMore, setViewMore] = useState(false);
+  const toggleView = () => {
+    setViewMore(!viewMore);
+  };
+  const toggleSeeMore = () => {
+    setSeeMore(!seeMore);
+  };
+  const styles = {
+    container: {
+      marginBottom: '16px',
+      display: 'flex',
+      alignItems: 'center',
+    },
+    label: {
+      width: '150px',
+      textAlign: 'left' as const,  // 确保 'textAlign' 的值被严格检查
+    },
+    value: {
+      marginLeft: '200px',
+      textAlign: 'right' as const, // 确保 'textAlign' 的值被严格检查
+    },
+  };
+
   const [id, setId] = useState<string>('');
   const [tagsList, setSkuList] = useState(['简介', '基础信息', '物化性质', '安全信息', 'MSDS', '合成路线', '上下游产品']);
   let navigator = useNavigate()
@@ -61,93 +87,93 @@ const AddProduct: React.FC = () => {
   let path = searchParams && searchParams.get('path') ? searchParams.get('path').toString() : '';
   const breadcrumb = useSelector((state: RootState) => state.breadcrumbSlice)
   let timeout: ReturnType<typeof setTimeout> | null;
-  const setItems = [
+  const columns = [
     {
-      label: (
-        <span>
-          <a href="#information1">概况</a>
-        </span>
-      ),
-      key: '1',
-      children: '',
+      title: 'Reaction Description',
+      dataIndex: 'reactionDescription',
+      key: 'reactionDescription',
+      align: 'center',
     },
     {
-      label: (
-        <span>
-          <a href="#information2">简介</a>
-        </span>
+      title: 'Reference',
+      dataIndex: 'referenceVO',
+      key: 'referenceVO',
+      render: (referenceVO) => (
+        referenceVO ? (
+          <div>
+            <div className="journal df">
+              <span className="reference">Literature:</span> {referenceVO.literature || ''}
+            </div>
+            <div className="journal df">
+              <span className="reference">Fromx:</span> {referenceVO.fromx}
+            </div>
+            <div className="journal df">
+              <span className="reference">Authors:</span> {referenceVO.authors}
+            </div>
+          </div>
+        ) : (
+          <div>-</div>
+        )
       ),
-      key: '2',
-      children: '',
+      align: 'left',
+      width: 300,
     },
-    {
-      label: (
-        <span>
-          <a href="#information3">基础信息</a>
-        </span>
-      ),
-      key: '3',
-      children: '',
-    },
-    {
-      label: (
-        <span>
-          <a href="#information4">物化性质</a>
-        </span>
-      ),
-      key: '4',
-      children: '',
-    },
-    {
-      label: (
-        <span>
-          <a href="#information5">安全信息</a>
-        </span>
-      ),
-      key: '5',
-      children: '',
-    },
-    {
-      label: (
-        <span>
-          <a href="#information6">MSDS</a>
-        </span>
-      ),
-      key: '6',
-      children: '',
-    },
-    {
-      label: (
-        <span>
-          <a href="#information7">合成路线</a>
-        </span>
-      ),
-      key: '7',
-      children: '',
-    },
-    {
-      label: (
-        <span>
-          <a href="#information8">上下游产品</a>
-        </span>
-      ),
-      key: '8',
-      children: '',
-    }
   ];
+  const sectionRefs = {
+    '简介': useRef(null),
+    '基础信息': useRef(null),
+    '物化性质': useRef(null),
+    '安全信息': useRef(null),
+    'MSDS': useRef(null),
+    '合成路线': useRef(null),
+    '上下游产品': useRef(null)
+  };
+  const [pageData, setpageDataList] = useState([]);
   const [activeTab, setActiveTab] = useState('0');  // 当前选中的 Tab
   const [currentIndex, setCurrentIndex] = useState(0); // 当前 Carousel 索引
+  const [pageNumber, setPageNumber] = useState(1);  // 当前页码
+  const [pageSize, setPageSize] = useState(10);     // 每页条数
+  const totalSize = 100;                            // 总数据条数，假设为100
 
-  // 处理点击标签的事件
-  const handleTabChange = (key) => {
-    setActiveTab(key);
+  const handleSizeChange = (current, size) => {
+    console.log(`每页 ${size} 条`);
+    setPageSize(size);  // 更新每页显示条数
   };
 
+  const handleCurrentChange = (page) => {
+    console.log(`当前页: ${page}`);
+    setPageNumber(page);  // 更新当前页码
+  };
+
+  const fetchData = (pageNumber, pageSize) => {
+    // 调用接口获取数据
+    const { casNo } = location.state || {};
+
+    selectSynthesisRouteList({ casNo, pageNumber, pageSize }).then(res => {
+      setpageDataList(res.pageData);  // 更新数据
+    }).catch(error => {
+      console.error(error);  // 错误处理
+    });
+  };
   // 处理左右箭头点击的逻辑
   const handleLeft = () => {
     setCurrentIndex(currentIndex - 1);
   };
+  const handleTabChange = (key) => {
+    setActiveTab(key);
+    const tabName = tagsList[Number(key)];  // 获取选中的标签名
+    if (sectionRefs[tabName]) {
+      sectionRefs[tabName].current.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+  };
 
+
+  const handleChange = (key) => {
+    setActiveKey(key);
+  };
   const handleRight = () => {
     setCurrentIndex(currentIndex + 1);
   };
@@ -156,7 +182,14 @@ const AddProduct: React.FC = () => {
     e.preventDefault();
     // 其他逻辑...
   };
-  useEffect(() => { selectEncyclopeDetail() }, []);  // 
+  useEffect(() => {
+    selectEncyclopeDetail()
+    selectSyntheRouteList()
+    const { molName } = location.state || {};
+    console.log(location, 'molName');
+
+    setmolName(molName)
+  }, []);  // 
   const selectEncyclopeDetail = () => {
 
     // 获取传递的状态
@@ -166,6 +199,7 @@ const AddProduct: React.FC = () => {
       selectEncyclopediaDetail({ id }).then(res => {
         if (res) {
           setData(res);
+          setmsdsData(res.msds)
         } else {
           setData({});  // 返回空对象，防止解构时报错
         }
@@ -173,8 +207,19 @@ const AddProduct: React.FC = () => {
     } catch (error) {
     }
   }
+  const selectSyntheRouteList = () => {
+    // 获取传递的状态
+    const { casNo, pageNumber, pageSize } = location.state || {};
+
+    try {
+      selectSynthesisRouteList({ casNo, pageNumber: 1, pageSize: 10 }).then(res => {
+        setpageDataList(res.pageData)
+      })
+    } catch (error) {
+    }
+  }
   const [formLayout, setFormLayout] = useState<LayoutType>('horizontal');
-  const { basicInfo, formulaUrl, precursorTotalProductNum, suppliersChinaNum, productsNum, description } = data || {};
+  const { basicInfo, formulaUrl, safelyInfo, properties, downstreamProduct, precursorProduct, precursorTotalProductNum, suppliersChinaNum, productsNum, description } = data || {};
   console.log(basicInfo, 'basicInfo');
 
   const chemicalName = basicInfo?.chemicalName || '';
@@ -245,17 +290,6 @@ const AddProduct: React.FC = () => {
             <Tabs activeKey={activeTab} onChange={handleTabChange} tabPosition="top">
               {tagsList.map((item, index) => (
                 <TabPane tab={item} key={String(index)}>
-                  {activeTab === String(index) && (
-                    <>
-                      {item === 'Description' && (
-                        <div className="ProductDetailsInfo" id="Description">
-                          <h5>Description</h5>
-                          <p className="DescriptionSize">{selectHomeGoodsDetail.description}</p>
-                        </div>
-                      )}
-                      {/* 其他标签的内容可以在这里根据需要增加 */}
-                    </>
-                  )}
                 </TabPane>
               ))}
             </Tabs>
@@ -265,83 +299,428 @@ const AddProduct: React.FC = () => {
         </div>
       </div>
       <div>
+        {/* 条件渲染：如果 tagsList 包含 '简介' 则渲染该 div */}
         {tagsList.includes('简介') ? (
-          <div className="ProductDetailsInfo" id="Description">
-            <h5>简介</h5>
-            <p className="DescriptionSize">
+          <Card id="Description" bordered={false} ref={sectionRefs['简介']}>
+            <Title level={5}>简介</Title>
+            <Paragraph className="DescriptionSize">
               {description || 'No description available'}
-            </p>
-          </div>
+            </Paragraph>
+          </Card>
         ) : (
-          <p>No description available</p>  // 如果没有包含 'Description'，显示这个内容
+          <Typography.Text>No description available</Typography.Text> // 如果没有包含 '简介'，显示这个内容
+        )}
+      </div>
+      {/*  基础信息 */}
+      <div>
+        {tagsList.includes('基础信息') && (
+          <Card id="BasicInfo" title={<Title level={5} ref={sectionRefs['基础信息']}>基础信息</Title>} bordered={false}>
+
+            <div style={styles.container}>
+              <Text strong style={styles.label}>化合物中文名称：</Text>
+              <Text style={styles.value}>{basicInfo?.chemicalName}</Text>
+            </div>
+
+            <div style={styles.container}>
+              <Text strong style={styles.label}>Synonyms：</Text>
+              <Text style={styles.value}>{basicInfo?.Synonyms}</Text>
+            </div>
+
+            <div style={styles.container}>
+              <Text strong style={styles.label}>CAS No.：</Text>
+              <Text style={styles.value}>{basicInfo?.casNo}</Text>
+            </div>
+
+            <div style={styles.container}>
+              <Text strong style={styles.label}>分子式：</Text>
+              <Text style={styles.value}>{basicInfo?.molecularFormula || '-'}</Text>
+            </div>
+
+            <div style={styles.container}>
+              <Text strong style={styles.label}>分子量：</Text>
+              <Text style={styles.value}>{basicInfo?.molecularWeight || '-'}</Text>
+            </div>
+
+            <div style={styles.container}>
+              <Text strong style={styles.label}>PSA：</Text>
+              <Text style={styles.value}>{basicInfo?.PSA || '-'}</Text>
+            </div>
+
+            <div style={styles.container}>
+              <Text strong style={styles.label}>LogP：</Text>
+              <Text style={styles.value}>{basicInfo?.LogP || '-'}</Text>
+            </div>
+
+          </Card>
+        )}
+      </div>
+      {/*  物化信息 */}
+      <div>
+        {tagsList.includes('物化性质') && (
+          <Card id="BasicInfo" title={<Title level={5} ref={sectionRefs['物化性质']}>物化性质</Title>} bordered={false}>
+            <div style={styles.container}>
+              {/* 化合物中文名称 */}
+              <Text strong style={styles.label}>外观与性状</Text>
+              <Text style={styles.value}>{properties?.appearancePhysicalState}</Text>
+            </div>
+
+            <div style={styles.container}>
+              {/* Synonyms */}
+              <Text strong style={styles.label}>折射率</Text>
+              <Text style={styles.value}>{properties?.density}</Text>
+            </div>
+
+            <div style={styles.container}>
+              {/* CAS No. */}
+              <Text strong style={styles.label}>凝固点</Text>
+              <Text style={styles.value}>{properties?.boilingPoint}</Text>
+            </div>
+
+            <div style={styles.container}>
+              {/* 分子式 */}
+              <Text strong style={styles.label}>闪点</Text>
+              <Text style={styles.value}>{properties?.meltingPoint || '-'}</Text>
+            </div>
+
+            <div style={styles.container}>
+              {/* 熔点 */}
+              <Text strong style={styles.label}>熔点</Text>
+              <Text style={styles.value}>{properties?.flashPoint || '-'}</Text>
+            </div>
+
+            <div style={styles.container}>
+              {/* PSA */}
+              <Text strong style={styles.label}>稳定性</Text>
+              <Text style={styles.value}>{properties?.refractiveIndex || '-'}</Text>
+            </div>
+
+            <div style={styles.container}>
+              {/* LogP */}
+              <Text strong style={styles.label}>蒸气压</Text>
+              <Text style={styles.value}>{properties?.waterSolubility || '-'}</Text>
+            </div>
+            <div style={styles.container}>
+              {/* LogP */}
+              <Text strong style={styles.label}>密度</Text>
+              <Text style={styles.value}>{properties?.stability || '-'}</Text>
+            </div>
+            <div style={styles.container}>
+              {/* LogP */}
+              <Text strong style={styles.label}>水溶解性</Text>
+              <Text style={styles.value}>{properties?.storageCondition || '-'}</Text>
+            </div>
+            <div style={styles.container}>
+              {/* LogP */}
+              <Text strong style={styles.label}>沸点</Text>
+              <Text style={styles.value}>{properties?.vaporDensity || '-'}</Text>
+            </div>
+            <div style={styles.container}>
+              {/* LogP */}
+              <Text strong style={styles.label}>储存条件</Text>
+              <Text style={styles.value}>{properties?.vaporPressure || '-'}</Text>
+            </div>
+          </Card>
         )}
       </div>
       <div>
-        {/* 条件渲染：如果 tagsList 包含 'Basic Info' 则渲染该 div */}
-        {tagsList.includes('基础信息') && (
-          <div className="ProductDetailsInfo" id="BasicInfo">
-            <h5>{ }</h5>
-            <div className="ProductInfoCenter">
-              {/* Chemical Name */}
-              <div className="InfoName flex">
-                <span className="labelLeftSp">化合物中文名称</span>
-                <span className="goodsCHuang">
-                  {basicInfo?.chemicalName}
-                </span>
-              </div>
-
-              {/* Synonyms */}
-              <div className="InfoName flex">
-                <span className="labelLeftSp">Synonyms</span>
-                <span className="goodsCHuang" >
-                  {basicInfo?.Synonyms}
-                </span>
-              </div>
-
-              {/* CAS No. */}
-              <div className="InfoName flex">
-                <span className="labelLeftSp">CAS No.</span>
-                <span className="goodsCHuang">
-                  {basicInfo?.casNo}
-                </span>
-              </div>
-
-              {/* Molecular Formula */}
-              <div className="InfoName flex">
-                <span className="labelLeftSp">分子式</span>
-                <span className="goodsCHuang">
-
-                </span>
-              </div>
-
-              {/* Molecular Weight */}
-              <div className="InfoName flex">
-                <span className="labelLeftSp">分子量</span>
-                <span className="goodsCHuang">
-
-                </span>
-              </div>
-
-              {/* PSA */}
-              <div className="InfoName flex">
-                <span className="labelLeftSp">PSA</span>
-                <span className="goodsCHuang">
-
-                </span>
-              </div>
-
-              {/* LogP */}
-              <div className="InfoName flex">
-                <span className="labelLeftSp">LogP</span>
-                <span className="goodsCHuang">
-
-                </span>
-              </div>
+        {tagsList.includes('安全信息') && (
+          <Card id="BasicInfo" title={<Title level={5} ref={sectionRefs['安全信息']}>安全信息</Title>} bordered={false}>
+            <div style={styles.container}>
+              {/* 化合物中文名称 */}
+              <Text strong style={styles.label}>RTECS</Text>
+              <Text style={styles.value}>{safelyInfo?.rtecs || '-'}</Text>
             </div>
-          </div>
+
+            <div style={styles.container}>
+              {/* Synonyms */}
+              <Text strong style={styles.label}>危险等级</Text>
+              <Text style={styles.value}>{safelyInfo?.hazardClass || '-'}</Text>
+            </div>
+
+            <div style={styles.container}>
+              {/* CAS No. */}
+              <Text strong style={styles.label}>安全声明</Text>
+              <Text style={styles.value}>{safelyInfo?.safetyStatements || '-'}</Text>
+            </div>
+
+            <div style={styles.container}>
+              {/* 分子式 */}
+              <Text strong style={styles.label}>海关编码</Text>
+              <Text style={styles.value}>{safelyInfo?.hsCode || '-'}</Text>
+            </div>
+
+            <div style={styles.container}>
+              {/* 分子量 */}
+              <Text strong style={styles.label}>WGK Germany</Text>
+              <Text style={styles.value}>{safelyInfo?.wgkGermany || '-'}</Text>
+            </div>
+
+            <div style={styles.container}>
+              {/* PSA */}
+              <Text strong style={styles.label}>危险物分类</Text>
+              <Text style={styles.value}>{properties?.packingGroup || '-'}</Text>
+            </div>
+
+            <div style={styles.container}>
+              {/* LogP */}
+              <Text strong style={styles.label}>危险品运输编码</Text>
+              <Text style={styles.value}>{properties?.ridadr || '-'}</Text>
+            </div>
+            <div style={styles.container}>
+              {/* LogP */}
+              <Text strong style={styles.label}>危险类别码</Text>
+              <Text style={styles.value}>{properties?.riskStatements || '-'}</Text>
+            </div>
+            <div style={styles.container}>
+              {/* LogP */}
+              <Text strong style={styles.label}>危险品标志</Text>
+              <Text style={styles.value}>{properties?.hazardCodes || '-'}</Text>
+            </div>
+            <div style={styles.container}>
+              {/* LogP */}
+              <Text strong style={styles.label}>危险性防范说明</Text>
+              <Text style={styles.value}>{properties?.cautionStatement || '-'}</Text>
+            </div>
+            <div style={styles.container}>
+              {/* LogP */}
+              <Text strong style={styles.label}>危险性描述</Text>
+              <Text style={styles.value}>{properties?.hazardDeclaration || '-'}</Text>
+            </div>
+            <div style={styles.container}>
+              {/* LogP */}
+              <Text strong style={styles.label}>危险标志</Text>
+              <Text style={styles.value}>{properties?.symbol || '-'}</Text>
+            </div>
+            <div style={styles.container}>
+              {/* LogP */}
+              <Text strong style={styles.label}>信号词</Text>
+              <Text style={styles.value}>{properties?.signalWord || '-'}</Text>
+            </div>
+          </Card>
+        )}
+        {tagsList.includes('MSDS') && (
+          <Card id="BasicInfo" title={<Title level={5} ref={sectionRefs['MSDS']}>MSDS</Title>} bordered={false}>
+            <div className="collapseCenter">
+              <Collapse
+                activeKey={activeKey}
+                accordion
+                onChange={handleChange}
+              >
+                {msdsData.map((item, index) => (
+                  <Panel header={item.title} key={index + 1}>
+                    <div
+                      className="encyclopediaDescInfo"
+                      dangerouslySetInnerHTML={{ __html: item.enContent }}
+                    />
+                  </Panel>
+                ))}
+              </Collapse>
+            </div>
+          </Card>
+        )}
+        {tagsList.includes('合成路线') && (
+          <Card id="BasicInfo" title={<Title level={5} ref={sectionRefs['合成路线']}>合成路线</Title>} bordered={false}>
+            {pageData?.map((itemData, index) => (
+              <div key={index}>
+                <span style={{ display: 'flex' }}>
+                  {/* 渲染原料列表 */}
+                  {itemData.rawMaterialList && (
+                    <ul className="cpd-l">
+                      {itemData?.rawMaterialList?.map((item, itemIndex) => (
+                        <React.Fragment key={itemIndex}>
+                          <li>
+                            <div className="wrapImg">
+                              <span>
+                                <img
+                                  src={item.structuralFormulaPicture}
+                                  alt="structural formula"
+                                />
+                              </span>
+                            </div>
+                            <p>{item.productCas}</p>
+                            <p className="cn-name elli" title={item.molName}>
+                              {item.molName}
+                            </p>
+                          </li>
+
+                          {/* 渲染添加图标 */}
+                          {itemIndex !== itemData.rawMaterialList.length - 1 && (
+                            <li className="ico">
+                              <i className="add" />
+                            </li>
+                          )}
+                        </React.Fragment>
+                      ))}
+                    </ul>
+                  )}
+                  <div className="arrow-wrap" style={{ margin: 'auto' }}>
+                    <ArrowRightOutlined />
+                  </div>
+                  {/* 渲染组合物列表 */}
+                  {itemData.compositioList && (
+                    <div className="arrow-wrap">
+                      <i className="arrow" />
+                      {itemData?.compositioList?.map((composition, compositionIndex) => (
+                        <ul className="cpd-l">
+                          {itemData?.compositioList?.map((item, itemIndex) => (
+                            <React.Fragment key={itemIndex}>
+                              <li>
+                                <div className="wrapImg">
+                                  <span>
+                                    <img
+                                      src={item.structuralFormulaPicture}
+                                      alt="structural formula"
+                                    />
+                                  </span>
+                                </div>
+                                <p>{item.productCas}</p>
+                                <p className="cn-name elli" title={item.molName}>
+                                  {item.molName}
+                                </p>
+                              </li>
+
+                              {/* 渲染添加图标 */}
+                              {itemIndex !== itemData.rawMaterialList.length - 1 && (
+                                <li className="ico">
+                                  <i className="add" />
+                                </li>
+                              )}
+                            </React.Fragment>
+                          ))}
+                        </ul>
+                      ))}
+                    </div>
+                  )}
+                </span>
+                <div onClick={toggleView} className="flex Reactiondetails">
+                  {viewMore ? (
+                    <MinusCircleOutlined className="expandContainer" />
+                  ) : (
+                    <PlusCircleOutlined className="expandContainer" />
+                  )}
+                  <Text className="referenceLeft">Reaction details</Text>
+                </div>
+                <div>
+                  {itemData.reactionDescriptionList && itemData.reactionDescriptionList.length > 0 && (
+                    <div>
+                      {/* 显示 View More / View Less 按钮 */}
+                      {itemData.reactionDescriptionList.length > 2 && (
+                        <div onClick={toggleSeeMore} className="flex Reactiondetails">
+                          {seeMore ? (
+                            <>
+                              <MinusOutlined className="expandContainer" />
+                              <Text className="referenceLeft">View Less</Text>
+                            </>
+                          ) : (
+                            <>
+                              <PlusOutlined className="expandContainer" />
+                              <Text className="referenceLeft">View More</Text>
+                            </>
+                          )}
+                        </div>
+                      )}
+
+                      {/* 展开后的额外表格数据 */}
+                      {viewMore && (
+                        <Table
+                          dataSource={itemData.reactionDescriptionList}
+                          columns={columns}
+                          bordered
+                          pagination={false}
+                          rowClassName="tableHead"
+                          style={{ width: '100%' }}
+                          showHeader
+                          scroll={{ y: 500 }}
+                          headerClassName="tableHead"
+                          rowKey="reactionDescription"
+                          components={{
+                            header: {
+                              cell: (props) => <th {...props} style={{ background: '#F8F8F8', color: '#181818', fontSize: '14px', fontWeight: '700' }} />,
+                            },
+                          }}
+                        />
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+            ))}
+            {pageData
+              .length > 0 && < div style={{ marginTop: '20px' }}>
+                <Pagination
+                  pageSize={pageSize}
+                  total={totalSize}
+                  onChange={(page) => {
+                    handleCurrentChange(page);
+                    fetchData(page, pageSize);  // 更新数据
+                  }}
+                  showTotal={(total) => `共 ${total} 条`}
+                />
+              </div>}
+          </Card>
+        )}
+        {tagsList.includes('上下游产品') && (
+          <Card id="BasicInfo" title={<Title level={5} ref={sectionRefs['上下游产品']}>上下游产品</Title>} bordered={false}>
+            <Row gutter={16} style={{ marginBottom: 20 }}>
+              {/* 上游产品部分 */}
+              <Col span={4}>
+                <div >
+                  {precursorProduct?.map(item => (
+                    <Card
+                      key={item.id}
+                      style={{
+                        backgroundColor: '#e0e0e0',
+                        marginBottom: 10,
+                        borderRadius: '8px',
+                      }}
+                      bordered={false}
+                    >
+                      <Text>{item.molName}</Text>
+                    </Card>
+                  ))}
+                </div>
+              </Col>
+
+              {/* 中间部分 */}
+              <Col span={4}>
+                <div style={{ textAlign: 'center', paddingLeft: '10px', paddingRight: '10px' }}>
+                  <div
+                    style={{
+                      backgroundColor: '#e0e0e0',
+                      padding: '20px',
+                      borderRadius: '8px',
+                      marginBottom: '20px',
+                    }}
+                  >
+                    <Text>{molName}</Text>
+                  </div>
+                </div>
+              </Col>
+
+              {/* 下游产品部分 */}
+              <Col span={4}>
+                <div >
+                  {downstreamProduct?.map(item => (
+                    <Card
+                      key={item.id}
+                      style={{
+                        backgroundColor: '#e0e0e0',
+                        marginBottom: 10,
+                        borderRadius: '8px',
+                      }}
+                      bordered={false}
+                    >
+                      <Text>{item.molName}</Text>
+                    </Card>
+                  ))}
+                </div>
+              </Col>
+            </Row>
+          </Card>
         )}
       </div>
-    </AddProductStyle>
+    </AddProductStyle >
   )
 }
 

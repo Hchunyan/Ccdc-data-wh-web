@@ -271,6 +271,14 @@ export const selectEncyclopediaDetail = async (params: XhhyBaseData) => {
   return await apiPost<XhhyBaseData, any>(`/datawhapi/selectEncyclopediaDetail`, params)
 }
 /**
+* 芯化智数- 百科- 合成路线
+* @param params
+*/
+export const selectSynthesisRouteList = async (params: XhhyBaseData) => {
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/selectSynthesisRouteList`, params)
+}
+
+/**
 * 芯化智数-产业链-产品上下游-导出（产品上下游）
 * @param params
 */

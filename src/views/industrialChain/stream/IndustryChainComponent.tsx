@@ -24,8 +24,8 @@ const IndustryChainComponent: React.FC<IndustryChainComponentProps> = ({
   const handlePageChange = (page: number, pageSize: number) => {
     setPageParams({ pageNumber: page, pageSize }); // 更新父组件的分页参数
   };
-  const updateFun = (id: string) => {
-    navigator('/addProduct', { state: { id } });
+  const updateFun = (id: string, casNo: string, molName: string, pageNumber: number, pageSize: number) => {
+    navigator('/addProduct', { state: { id, casNo, molName, pageNumber, pageSize, } });
   };
   return (
     <div>
@@ -78,10 +78,12 @@ const IndustryChainComponent: React.FC<IndustryChainComponentProps> = ({
             {/* {buttonList.includes('getIndustryChainDetail') && (
              
             )} */}
-            < Button size="small" type="primary" className="moreInformation" onClick={() => updateFun(item.id)} >
+            < Button size="small" type="primary" className="moreInformation" onClick={() => updateFun(item.id, item.casNo, item.molName)} >
               更多信息
             </Button>
+
           </Card >
+
         ))
       ) : (
         <Row gutter={24}>
@@ -90,7 +92,8 @@ const IndustryChainComponent: React.FC<IndustryChainComponentProps> = ({
           </Col>
         </Row>
       )}
-      <div>
+
+      {!loading && <div>
         <div style={{ textAlign: 'right' }}>
           <Pagination
             size="small"
@@ -104,6 +107,7 @@ const IndustryChainComponent: React.FC<IndustryChainComponentProps> = ({
           />
         </div>
       </div>
+      }
     </div >
   );
 };

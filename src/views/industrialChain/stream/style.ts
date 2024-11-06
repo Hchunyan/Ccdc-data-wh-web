@@ -4,6 +4,7 @@ export const OrderManagementStyle = styled.div`
     padding:0 0px;
     padding-bottom: 20px;
     position: relative;
+    background: #fff;
     .header-btn{
       position: absolute;
       right: 20px;
