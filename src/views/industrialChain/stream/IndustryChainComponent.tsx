@@ -24,8 +24,8 @@ const IndustryChainComponent: React.FC<IndustryChainComponentProps> = ({
   const handlePageChange = (page: number, pageSize: number) => {
     setPageParams({ pageNumber: page, pageSize }); // 更新父组件的分页参数
   };
-  const updateFun = (page: number, pageSize: number) => {
-    navigator('/addProduct')
+  const updateFun = (id: string) => {
+    navigator('/addProduct', { state: { id } });
   };
   return (
     <div>
@@ -54,27 +54,22 @@ const IndustryChainComponent: React.FC<IndustryChainComponentProps> = ({
             <div className="bigboxheight">
               <div className={`box ${item.contactsVO && item.contactsVO.upList && item.contactsVO.upList.length === 0 ? 'leftSide' : ''}`}>
                 <div className="col left">
-                  {item.contactsVO?.upList?.map((UpIitem, indexUp) => (
+                  {item.precursorProduct?.map((UpIitem, indexUp) => (
                     <div className="item" key={indexUp}>
-                      <span className="productVOName">{UpIitem.name}</span>
-                      <span className="buleBack">{UpIitem.provideNum}</span>
+                      <span className="productVOName">{UpIitem.molName}</span>
                     </div>
                   ))}
                 </div>
                 <div className="col mid">
-                  {item.contactsVO?.productVO && (
-                    <div className="item">
-                      <span className="productVOName">{item.contactsVO.productVO.name}</span>
-                      <span className="buleBack">{item.contactsVO.productVO.provideNum}</span>
-                    </div>
-                  )}
-                  <CanvasLine className="line-box" canvasId={`canvas${item.id}`} leftNum={item.contactsVO?.upList.length} rightNum={item.contactsVO?.downList.length} />
+                  <div className="item">
+                    <span className="productVOName">{item.molName}</span>
+                  </div>
+                  <CanvasLine className="line-box" canvasId={`canvas${item.id}`} leftNum={item.precursorProduct.length} rightNum={item.downstreamProduct.length} />
                 </div>
                 <div className="col right">
-                  {item.contactsVO?.downList?.map((DowIitem, indexDow) => (
+                  {item.downstreamProduct?.map((DowIitem, indexDow) => (
                     <div className="item" key={indexDow}>
-                      <span className="productVOName">{DowIitem.name}</span>
-                      <span className="buleBack">{DowIitem.provideNum}</span>
+                      <span className="productVOName">{DowIitem.molName}</span>
                     </div>
                   ))}
                 </div>
@@ -83,10 +78,10 @@ const IndustryChainComponent: React.FC<IndustryChainComponentProps> = ({
             {/* {buttonList.includes('getIndustryChainDetail') && (
              
             )} */}
-            <Button size="small" type="primary" className="moreInformation" onClick={updateFun}>
+            < Button size="small" type="primary" className="moreInformation" onClick={() => updateFun(item.id)} >
               更多信息
             </Button>
-          </Card>
+          </Card >
         ))
       ) : (
         <Row gutter={24}>

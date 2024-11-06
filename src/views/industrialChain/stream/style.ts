@@ -19,8 +19,8 @@ export const OrderManagementStyle = styled.div`
       width: 100%;
       border-bottom: 1px solid #eee;
       padding-bottom: 10px;
-    }
-  }
+    } 
+}
 `
 export const DesignatedStyle = styled.div`
   .designatedBox{
@@ -176,7 +176,6 @@ export const AddProductStyle = styled.div`
 `
 export const CanvasLineStyle = styled.div`
   .box {
-    width: 300px;
     display: flex;
     justify-content: space-between;
   }
@@ -291,7 +290,7 @@ export const CanvasLineStyle = styled.div`
     left: 0;
     right: 0;
     top: 0;
-    bottom: 0;
+    bottom: 10;
   }
 .productVOName{
     overflow: hidden; //超出的文本隐藏
