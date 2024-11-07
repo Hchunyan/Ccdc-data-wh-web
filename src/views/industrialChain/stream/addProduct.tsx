@@ -81,7 +81,7 @@ const AddProduct: React.FC = () => {
   };
 
   const [id, setId] = useState<string>('');
-  const [tagsList, setSkuList] = useState(['简介', '基础信息', '物化性质', '安全信息', 'MSDS', '合成路线', '上下游产品']);
+  const [tagsList, setSkuList] = useState([]);
   let navigator = useNavigate()
   const [data, setData] = useState<any>(null);
   let idCode = searchParams && searchParams.get('id') ? searchParams.get('id').toString() : '';
@@ -134,7 +134,7 @@ const AddProduct: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0); // 当前 Carousel 索引
   const [pageNumber, setPageNumber] = useState(1);  // 当前页码
   const [pageSize, setPageSize] = useState(10);     // 每页条数
-  const totalSize = 100;                            // 总数据条数，假设为100
+  const [totalSize, setTotalSize] = useState(0);      // 总条数                         // 总数据条数，假设为100
 
   const handleSizeChange = (current, size) => {
     console.log(`每页 ${size} 条`);
@@ -201,6 +201,7 @@ const AddProduct: React.FC = () => {
         if (res) {
           setData(res);
           setmsdsData(res.msds)
+          setSkuList(res.labelList)
         } else {
           setData({});  // 返回空对象，防止解构时报错
         }
@@ -215,6 +216,7 @@ const AddProduct: React.FC = () => {
     try {
       selectSynthesisRouteList({ casNo, pageNumber: 1, pageSize: 10 }).then(res => {
         setpageDataList(res.pageData)
+        setTotalSize(res.totalSize);    // 设置总条数
       })
     } catch (error) {
     }
@@ -254,7 +256,7 @@ const AddProduct: React.FC = () => {
             <Row gutter={[16, 16]} className="product-info">
               <Col span={12}>
                 <Text strong>CAS No:</Text>
-                <Text>{casNo}</Text>
+                <Text>{casNo || '-'}</Text>
               </Col>
               <Col span={12}>
                 <Text strong>Formula:</Text>
@@ -302,20 +304,18 @@ const AddProduct: React.FC = () => {
       </div>
       <div>
         {/* 条件渲染：如果 tagsList 包含 '简介' 则渲染该 div */}
-        {tagsList.includes('简介') ? (
+        {tagsList?.includes('简介') && (
           <Card id="Description" bordered={false} ref={sectionRefs['简介']}>
             <Title level={5}>简介</Title>
             <Paragraph className="DescriptionSize">
-              {description || 'No description available'}
+              {description || '-'}
             </Paragraph>
           </Card>
-        ) : (
-          <Typography.Text>No description available</Typography.Text> // 如果没有包含 '简介'，显示这个内容
         )}
       </div>
       {/*  基础信息 */}
       <div>
-        {tagsList.includes('基础信息') && (
+        {tagsList?.includes('基础信息') && (
           <Card id="BasicInfo" title={<Title level={5} ref={sectionRefs['基础信息']}>基础信息</Title>} bordered={false}>
 
             <div style={styles.container}>
@@ -361,7 +361,7 @@ const AddProduct: React.FC = () => {
       </div>
       {/*  物化信息 */}
       <div>
-        {tagsList.includes('物化性质') && (
+        {tagsList?.includes('物化性质') && (
           <Card id="BasicInfo" title={<Title level={5} ref={sectionRefs['物化性质']}>物化性质</Title>} bordered={false}>
             <div style={styles.container}>
               {/* 化合物中文名称 */}
@@ -428,7 +428,7 @@ const AddProduct: React.FC = () => {
         )}
       </div>
       <div>
-        {tagsList.includes('安全信息') && (
+        {tagsList?.includes('安全信息') && (
           <Card id="BasicInfo" title={<Title level={5} ref={sectionRefs['安全信息']}>安全信息</Title>} bordered={false}>
             <div style={styles.container}>
               {/* 化合物中文名称 */}
@@ -503,7 +503,7 @@ const AddProduct: React.FC = () => {
             </div>
           </Card>
         )}
-        {tagsList.includes('MSDS') && (
+        {tagsList?.includes('MSDS') && (
           <Card id="BasicInfo" title={<Title level={5} ref={sectionRefs['MSDS']}>MSDS</Title>} bordered={false}>
             <div className="collapseCenter">
               <Collapse
@@ -523,7 +523,7 @@ const AddProduct: React.FC = () => {
             </div>
           </Card>
         )}
-        {tagsList.includes('合成路线') && (
+        {tagsList?.includes('合成路线') && (
           <Card id="BasicInfo" title={<Title level={5} ref={sectionRefs['合成路线']}>合成路线</Title>} bordered={false}>
             {pageData?.map((itemData, index) => (
               <div key={index}>
@@ -670,7 +670,7 @@ const AddProduct: React.FC = () => {
               </div>}
           </Card>
         )}
-        {tagsList.includes('上下游产品') && (
+        {tagsList?.includes('上下游产品') && (
           <Card id="BasicInfo" title={<Title level={5} ref={sectionRefs['上下游产品']}>上下游产品</Title>} bordered={false}>
             <Row gutter={16} style={{ marginBottom: 20 }}>
               {/* 上游产品部分 */}
@@ -683,6 +683,7 @@ const AddProduct: React.FC = () => {
                         backgroundColor: '#e0e0e0',
                         marginBottom: 10,
                         borderRadius: '8px',
+                        cursor: 'pointer'
                       }}
                       bordered={false}
                     >
@@ -701,6 +702,7 @@ const AddProduct: React.FC = () => {
                       padding: '20px',
                       borderRadius: '8px',
                       marginBottom: '20px',
+                      cursor: 'pointer'
                     }}
                   >
                     <Text onClick={() => selectEncyclopeDetail(molName)}>{molName}</Text>
@@ -718,6 +720,7 @@ const AddProduct: React.FC = () => {
                         backgroundColor: '#e0e0e0',
                         marginBottom: 10,
                         borderRadius: '8px',
+                        cursor: 'pointer'
                       }}
                       bordered={false}
                     >
