@@ -305,8 +305,7 @@ const AddProduct: React.FC = () => {
       <div>
         {/* 条件渲染：如果 tagsList 包含 '简介' 则渲染该 div */}
         {tagsList?.includes('简介') && (
-          <Card id="Description" bordered={false} ref={sectionRefs['简介']}>
-            <Title level={5}>简介</Title>
+          <Card id="Description" bordered={false} ref={sectionRefs['简介']} title={<Title level={5} ref={sectionRefs['简介']}>简介</Title>}>
             <Paragraph className="DescriptionSize">
               {description || '-'}
             </Paragraph>
@@ -606,7 +605,10 @@ const AddProduct: React.FC = () => {
                     ) : (
                       <PlusCircleOutlined className="expandContainer" />
                     )}
-                    <Text className="referenceLeft">Reaction details</Text>
+                    <Text style={{
+                      marginBottom: 20,
+                      cursor: 'pointer'
+                    }}>Reaction details</Text>
                   </div>
                   <div>
                     {/* 如果有reactionDescriptionList数据 */}

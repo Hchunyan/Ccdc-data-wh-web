@@ -237,7 +237,7 @@ export const CanvasLineStyle = styled.div`
 .bigboxheight{
     /* max-height: 300px;
     overflow-y: auto; */
-    /* width: 320px; */
+     width: 500px; 
     flex: 1;
   }
   .displayFlex{

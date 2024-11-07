@@ -7,7 +7,6 @@ interface IndustryChainComponentProps {
   pageData: any[];  // 产品数据
   totalSize: number; // 总数据量
   pageParams: { pageSize: number; pageNumber: number }; // 当前分页参数
-  setPageParams: (params: { pageSize: number; pageNumber: number }) => void; // 设置分页函数
   loading: boolean; // 加载状态
   buttonList: { label: string; type: string }[]; // 按钮列表
 }
@@ -17,6 +16,7 @@ const IndustryChainComponent: React.FC<IndustryChainComponentProps> = ({
   pageParams,
   setPageParams,
   updateMolName,
+  updatePageParams,
   loading,
   buttonList,
 }) => {
@@ -25,10 +25,10 @@ const IndustryChainComponent: React.FC<IndustryChainComponentProps> = ({
     // 调用父组件传递过来的 handleSubmit 方法，并传递name参数
     updateMolName(molName);
   };
-  // 更新分页
-  const handlePageChange = (page: number, pageSize: number) => {
-    setPageParams({ pageNumber: page, pageSize }); // 更新父组件的分页参数
+  const handlePageChange = (pageNumber: number, pageSize: number) => {
+    updatePageParams(pageNumber, pageSize);
   };
+
   const updateFun = (id: string, casNo: string, molName: string, pageNumber: number, pageSize: number) => {
     console.log(casNo, 'casNo');
 
@@ -59,7 +59,8 @@ const IndustryChainComponent: React.FC<IndustryChainComponentProps> = ({
               </p>
             )}
             <div className="bigboxheight">
-              <div className={`box ${item.contactsVO && item.contactsVO.upList && item.contactsVO.upList.length === 0 ? 'leftSide' : ''}`}>
+              <div className={`box ${item.precursorProduct && item.precursorProduct.length === 0 ? 'leftSide' : ''}`}>
+                {/* 左列：precursorProduct */}
                 <div className="col left">
                   {item.precursorProduct?.map((UpIitem, indexUp) => (
                     <div className="item" key={indexUp} onClick={() => handleClick(UpIitem.molName)}>
@@ -67,12 +68,21 @@ const IndustryChainComponent: React.FC<IndustryChainComponentProps> = ({
                     </div>
                   ))}
                 </div>
+
+                {/* 中列：当前项 */}
                 <div className="col mid">
                   <div className="item" onClick={() => handleClick(item.molName)}>
                     <span className="productVOName">{item.molName}</span>
                   </div>
-                  <CanvasLine className="line-box" canvasId={`canvas${item.id}`} leftNum={item.precursorProduct.length} rightNum={item.downstreamProduct.length} />
+                  <CanvasLine
+
+                    canvasId={`canvas${item.id}`}
+                    leftNum={item.precursorProduct.length}
+                    rightNum={item.downstreamProduct.length}
+                  />
                 </div>
+
+                {/* 右列：downstreamProduct */}
                 <div className="col right">
                   {item.downstreamProduct?.map((DowIitem, indexDow) => (
                     <div className="item" key={indexDow} onClick={() => handleClick(DowIitem.molName)}>
@@ -82,10 +92,6 @@ const IndustryChainComponent: React.FC<IndustryChainComponentProps> = ({
                 </div>
               </div>
             </div>
-            {/* {buttonList.includes('getIndustryChainDetail') && (
-             
-            )} */}
-
             <Row gutter={24}>
               <Col span={24} offset={22}>
                 < Button size="small" type="primary" onClick={() => updateFun(item.id, item.casNo, item.molName)} >
@@ -114,7 +120,7 @@ const IndustryChainComponent: React.FC<IndustryChainComponentProps> = ({
             current={pageParams.pageNumber}
             pageSize={pageParams.pageSize}
             showTotal={totalSize => `共 ${totalSize} 条`}
-            onChange={(page, pageSize) => handlePageChange(page, pageSize)}
+            onChange={handlePageChange}
           />
         </div>
       </div>

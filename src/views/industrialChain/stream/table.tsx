@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { Checkbox, Table, Pagination, Tooltip, Button, message, Modal, Col, Row, Form, DatePicker, Select, Input } from 'antd'
 import { OrderManagementTableStyle, CanvasLineStyle } from './style'
 import { PageParams, IReportItem, ITeammembersReportQuery } from 'model'
@@ -40,7 +40,7 @@ const OrderManagementTable = ({ queryParams, onUpdated, onDetails, onUpdateOrder
   const [pageParams, setPageParams] = useState<PageParams>({ pageSize: 10, pageNumber: 1 });
   const [selectedRowKeysList, setSelectedRowKeysList] = useState([] as any);
   const [loading, setLoading] = useState<boolean>(false);
-
+  const molNameRef = useRef(form.getFieldValue('molName'));
   const handleSubmit = (molName: string) => {
     form
       .validateFields()
@@ -87,15 +87,24 @@ const OrderManagementTable = ({ queryParams, onUpdated, onDetails, onUpdateOrder
     let pageParams = { pageNumber: page, pageSize: pageSize }
     setPageParams(pageParams)
   }
+  // 用于接收分页信息的函数
+  const updatePageParams = (pageNumber: number, pageSize: number) => {
+    setPageParams({ pageNumber, pageSize });
+    // 发起查询请求
+  };
   // 父组件通过子组件接收 molName 并更新表单
   const updateMolName = (molName: string) => {
     form.setFieldsValue({ molName })
-    handleSubmit(); // 更新 form 中的 molName 字段值
   };
   useEffect(() => {
-    // 页面加载时发起一次请求
-    getSelectTeamList({ ...pageParams });
-  }, []); // 只在初始化时触发
+    // 当表单值变化时，更新 ref
+    molNameRef.current = form.getFieldValue('molName');
+  }, [form]); // 依赖 form
+
+  useEffect(() => {
+    // 页面加载时或 `molName` 或 `pageParams` 改变时发起请求
+    getSelectTeamList({ ...pageParams, molName: molNameRef.current });
+  }, [pageParams]); // 仅依赖 pageParams，molName 使用 ref 保持稳定
   return (
     <OrderManagementTableStyle>
       <div className="RealTimeListqueryFrom">
@@ -135,7 +144,8 @@ const OrderManagementTable = ({ queryParams, onUpdated, onDetails, onUpdateOrder
           setPageParams={setPageParams}
           loading={loading}
           buttonList={buttonList}
-          updateMolName={updateMolName}></IndustryChainComponent>
+          updateMolName={updateMolName}
+          updatePageParams={updatePageParams}></IndustryChainComponent>
       </CanvasLineStyle >
     </OrderManagementTableStyle >
   )
