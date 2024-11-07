@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Button, Row, Col, Spin, Card, Pagination } from 'antd';
 import CanvasLine from './canvasLine.tsx'; // Adjust the import based on your component structure
 import { useNavigate } from 'react-router-dom'
+import { log } from 'console';
 interface IndustryChainComponentProps {
   pageData: any[];  // 产品数据
   totalSize: number; // 总数据量
@@ -29,6 +30,8 @@ const IndustryChainComponent: React.FC<IndustryChainComponentProps> = ({
     setPageParams({ pageNumber: page, pageSize }); // 更新父组件的分页参数
   };
   const updateFun = (id: string, casNo: string, molName: string, pageNumber: number, pageSize: number) => {
+    console.log(casNo, 'casNo');
+
     navigator('/addProduct', { state: { id, casNo, molName, pageNumber, pageSize, } });
   };
   return (
@@ -82,10 +85,14 @@ const IndustryChainComponent: React.FC<IndustryChainComponentProps> = ({
             {/* {buttonList.includes('getIndustryChainDetail') && (
              
             )} */}
-            < Button size="small" type="primary" className="moreInformation" onClick={() => updateFun(item.id, item.casNo, item.molName)} >
-              更多信息
-            </Button>
 
+            <Row gutter={24}>
+              <Col span={24} offset={22}>
+                < Button size="small" type="primary" onClick={() => updateFun(item.id, item.casNo, item.molName)} >
+                  更多信息
+                </Button>
+              </Col>
+            </Row>
           </Card >
 
         ))

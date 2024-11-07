@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { Tag, Form, Input, Table, Typography, DatePicker, Card, Layout, Pagination, Image, Col, Tabs, Collapse, Row } from 'antd'
+import { Tag, Form, Input, Table, Typography, DatePicker, Card, Space, Layout, Pagination, Image, Col, Tabs, Collapse, Row } from 'antd'
 import { message } from 'antd'
 import { PlusCircleOutlined, MinusCircleOutlined } from '@ant-design/icons';
 import { PlusOutlined, MinusOutlined, ArrowRightOutlined } from '@ant-design/icons';
@@ -57,9 +57,9 @@ const AddProduct: React.FC = () => {
   const [compositioList, setcompositioList] = useState([]);
   const [reactionDescriptionList, setreactionDescriptionList] = useState([]);
   const [molName, setmolName] = useState([]);
-  const [viewMore, setViewMore] = useState(false);
+  const [viewMore, setViewMore] = useState(true);  // 默认展开
   const toggleView = () => {
-    setViewMore(!viewMore);
+    setViewMore((prev) => !prev);  // 切换当前项的展开/收起状态
   };
   const toggleSeeMore = () => {
     setSeeMore(!seeMore);
@@ -320,17 +320,20 @@ const AddProduct: React.FC = () => {
 
             <div style={styles.container}>
               <Text strong style={styles.label}>化合物中文名称：</Text>
-              <Text style={styles.value}>{basicInfo?.chemicalName}</Text>
+              <Text style={styles.value}>{basicInfo?.nameCn || '-'}</Text>
             </div>
-
             <div style={styles.container}>
-              <Text strong style={styles.label}>Synonyms：</Text>
-              <Text style={styles.value}>{basicInfo?.Synonyms}</Text>
+              <Text strong style={styles.label}>中文别名：</Text>
+              <Text style={styles.value}>{basicInfo?.synonymsCn || '-'}</Text>
+            </div>
+            <div style={styles.container}>
+              <Text strong style={styles.label}>英文别名：</Text>
+              <Text style={styles.value}>{basicInfo?.synonyms || '-'}</Text>
             </div>
 
             <div style={styles.container}>
               <Text strong style={styles.label}>CAS No.：</Text>
-              <Text style={styles.value}>{basicInfo?.casNo}</Text>
+              <Text style={styles.value}>{basicInfo?.casNo || '-'}</Text>
             </div>
 
             <div style={styles.container}>
@@ -345,12 +348,12 @@ const AddProduct: React.FC = () => {
 
             <div style={styles.container}>
               <Text strong style={styles.label}>PSA：</Text>
-              <Text style={styles.value}>{basicInfo?.PSA || '-'}</Text>
+              <Text style={styles.value}>{basicInfo?.psa || '-'}</Text>
             </div>
 
             <div style={styles.container}>
               <Text strong style={styles.label}>LogP：</Text>
-              <Text style={styles.value}>{basicInfo?.LogP || '-'}</Text>
+              <Text style={styles.value}>{basicInfo?.logP || '-'}</Text>
             </div>
 
           </Card>
@@ -369,57 +372,57 @@ const AddProduct: React.FC = () => {
             <div style={styles.container}>
               {/* Synonyms */}
               <Text strong style={styles.label}>折射率</Text>
-              <Text style={styles.value}>{properties?.density || '-'}</Text>
+              <Text style={styles.value}>{properties?.refractiveIndex || '-'}</Text>
             </div>
 
             <div style={styles.container}>
               {/* CAS No. */}
               <Text strong style={styles.label}>凝固点</Text>
-              <Text style={styles.value}>{properties?.boilingPoint || '-'}</Text>
+              <Text style={styles.value}>{properties?.freezingPoint || '-'}</Text>
             </div>
 
             <div style={styles.container}>
               {/* 分子式 */}
               <Text strong style={styles.label}>闪点</Text>
-              <Text style={styles.value}>{properties?.meltingPoint || '-'}</Text>
+              <Text style={styles.value}>{properties?.flashPoint || '-'}</Text>
             </div>
 
             <div style={styles.container}>
               {/* 熔点 */}
               <Text strong style={styles.label}>熔点</Text>
-              <Text style={styles.value}>{properties?.flashPoint || '-'}</Text>
+              <Text style={styles.value}>{properties?.meltingPoint || '-'}</Text>
             </div>
 
             <div style={styles.container}>
               {/* PSA */}
               <Text strong style={styles.label}>稳定性</Text>
-              <Text style={styles.value}>{properties?.refractiveIndex || '-'}</Text>
+              <Text style={styles.value}>{properties?.stability || '-'}</Text>
             </div>
 
             <div style={styles.container}>
               {/* LogP */}
               <Text strong style={styles.label}>蒸气压</Text>
-              <Text style={styles.value}>{properties?.waterSolubility || '-'}</Text>
+              <Text style={styles.value}>{properties?.vaporPressure || '-'}</Text>
             </div>
             <div style={styles.container}>
               {/* LogP */}
               <Text strong style={styles.label}>密度</Text>
-              <Text style={styles.value}>{properties?.stability || '-'}</Text>
+              <Text style={styles.value}>{properties?.density || '-'}</Text>
             </div>
             <div style={styles.container}>
               {/* LogP */}
               <Text strong style={styles.label}>水溶解性</Text>
-              <Text style={styles.value}>{properties?.storageCondition || '-'}</Text>
+              <Text style={styles.value}>{properties?.waterSolubility || '-'}</Text>
             </div>
             <div style={styles.container}>
               {/* LogP */}
               <Text strong style={styles.label}>沸点</Text>
-              <Text style={styles.value}>{properties?.vaporDensity || '-'}</Text>
+              <Text style={styles.value}>{properties?.boilingPoint || '-'}</Text>
             </div>
             <div style={styles.container}>
               {/* LogP */}
               <Text strong style={styles.label}>储存条件</Text>
-              <Text style={styles.value}>{properties?.vaporPressure || '-'}</Text>
+              <Text style={styles.value}>{properties?.storageCondition || '-'}</Text>
             </div>
           </Card>
         )}
@@ -524,7 +527,7 @@ const AddProduct: React.FC = () => {
           <Card id="BasicInfo" title={<Title level={5} ref={sectionRefs['合成路线']}>合成路线</Title>} bordered={false}>
             {pageData?.map((itemData, index) => (
               <div key={index}>
-                <span style={{ display: 'flex' }}>
+                <Space>
                   {/* 渲染原料列表 */}
                   {itemData.rawMaterialList && (
                     <ul className="cpd-l">
@@ -534,6 +537,7 @@ const AddProduct: React.FC = () => {
                             <div className="wrapImg">
                               <span>
                                 <img
+                                  style={{ width: '150px' }}
                                   src={item.structuralFormulaPicture}
                                   alt="structural formula"
                                 />
@@ -555,7 +559,7 @@ const AddProduct: React.FC = () => {
                       ))}
                     </ul>
                   )}
-                  <div className="arrow-wrap" style={{ margin: 'auto' }}>
+                  <div className="arrow-wrap" style={{ margin: 'auto', fontSize: '44px', marginLeft: '20px', marginright: '20px' }}>
                     <ArrowRightOutlined />
                   </div>
                   {/* 渲染组合物列表 */}
@@ -570,6 +574,7 @@ const AddProduct: React.FC = () => {
                                 <div className="wrapImg">
                                   <span>
                                     <img
+                                      style={{ width: '150px' }}
                                       src={item.structuralFormulaPicture}
                                       alt="structural formula"
                                     />
@@ -593,57 +598,60 @@ const AddProduct: React.FC = () => {
                       ))}
                     </div>
                   )}
-                </span>
-                <div onClick={toggleView} className="flex Reactiondetails">
-                  {viewMore ? (
-                    <MinusCircleOutlined className="expandContainer" />
-                  ) : (
-                    <PlusCircleOutlined className="expandContainer" />
-                  )}
-                  <Text className="referenceLeft">Reaction details</Text>
-                </div>
+                </Space>
                 <div>
-                  {itemData.reactionDescriptionList && itemData.reactionDescriptionList.length > 0 && (
-                    <div>
-                      {/* 显示 View More / View Less 按钮 */}
-                      {itemData.reactionDescriptionList.length > 2 && (
-                        <div onClick={toggleSeeMore} className="flex Reactiondetails">
-                          {seeMore ? (
-                            <>
-                              <MinusOutlined className="expandContainer" />
-                              <Text className="referenceLeft">View Less</Text>
-                            </>
-                          ) : (
-                            <>
-                              <PlusOutlined className="expandContainer" />
-                              <Text className="referenceLeft">View More</Text>
-                            </>
-                          )}
-                        </div>
-                      )}
+                  <div onClick={toggleView} className="flex Reactiondetails">
+                    {viewMore ? (
+                      <MinusCircleOutlined className="expandContainer" />
+                    ) : (
+                      <PlusCircleOutlined className="expandContainer" />
+                    )}
+                    <Text className="referenceLeft">Reaction details</Text>
+                  </div>
+                  <div>
+                    {/* 如果有reactionDescriptionList数据 */}
+                    {itemData.reactionDescriptionList && itemData.reactionDescriptionList.length > 0 && (
+                      <div>
+                        {/* 如果数据量大于2条，显示"View More"按钮 */}
+                        {itemData.reactionDescriptionList.length > 2 && (
+                          <div onClick={toggleView} className="flex Reactiondetails">
+                            {viewMore ? (
+                              <>
+                                <MinusOutlined className="expandContainer" />
+                                <Text className="referenceLeft">View Less</Text>
+                              </>
+                            ) : (
+                              <>
+                                <PlusOutlined className="expandContainer" />
+                                <Text className="referenceLeft">View More</Text>
+                              </>
+                            )}
+                          </div>
+                        )}
 
-                      {/* 展开后的额外表格数据 */}
-                      {viewMore && (
-                        <Table
-                          dataSource={itemData.reactionDescriptionList}
-                          columns={columns}
-                          bordered
-                          pagination={false}
-                          rowClassName="tableHead"
-                          style={{ width: '100%' }}
-                          showHeader
-                          scroll={{ y: 500 }}
-                          headerClassName="tableHead"
-                          rowKey="reactionDescription"
-                          components={{
-                            header: {
-                              cell: (props) => <th {...props} style={{ background: '#F8F8F8', color: '#181818', fontSize: '14px', fontWeight: '700' }} />,
-                            },
-                          }}
-                        />
-                      )}
-                    </div>
-                  )}
+                        {/* 根据viewMore的值来控制表格显示 */}
+                        {viewMore && (
+                          <Table
+                            dataSource={itemData.reactionDescriptionList}
+                            columns={columns}
+                            bordered
+                            pagination={false}
+                            rowClassName="tableHead"
+                            style={{ width: '100%' }}
+                            showHeader
+                            scroll={{ y: 500 }}
+                            headerClassName="tableHead"
+                            rowKey="reactionDescription"
+                            components={{
+                              header: {
+                                cell: (props) => <th {...props} style={{ background: '#F8F8F8', color: '#181818', fontSize: '14px', fontWeight: '700' }} />,
+                              },
+                            }}
+                          />
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 
