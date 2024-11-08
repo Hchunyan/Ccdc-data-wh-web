@@ -97,12 +97,13 @@ const OrderManagementTable = ({ queryParams, onUpdated, onDetails, onUpdateOrder
   // 父组件通过子组件接收 molName 并更新表单
   const updateMolName = (molName: string) => {
     form.setFieldsValue({ molName })
+    getSelectTeamList({ ...pageParams, molName });
   };
-
   useEffect(() => {
     const values = form.getFieldsValue();
     const molNameFromForm = values.molName;
     setMolName(molNameFromForm); // 每次表单值变化时更新 molName
+    console.log(molNameFromForm, 'molNameFromForm');
 
     // 页面加载时或者 `molName` 或 `pageParams` 改变时发起请求
     getSelectTeamList({ ...pageParams, molName: molNameFromForm });
@@ -117,7 +118,7 @@ const OrderManagementTable = ({ queryParams, onUpdated, onDetails, onUpdateOrder
             name="molName"
             label="产品名称"
           >
-            <Input autoComplete="off" placeholder="请输入产品名称" allowClear />
+            <Input autoComplete="off" placeholder="请输入产品名称" />
           </Form.Item>
           <Form.Item label="" name="rangePicker">
             <div className="queryBtn">
