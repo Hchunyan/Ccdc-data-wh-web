@@ -13,6 +13,7 @@ import type { FormInstance } from 'antd/es/form';
 import type { DatePickerProps } from 'antd';
 import IndustryChainComponent from './IndustryChainComponent';
 import CanvasLine from './dialog/canvasLine';
+import { log } from 'console'
 const { RangePicker } = DatePicker;
 interface Props {
   queryParams: ITeammembersReportQuery
@@ -41,6 +42,7 @@ const OrderManagementTable = ({ queryParams, onUpdated, onDetails, onUpdateOrder
   const [selectedRowKeysList, setSelectedRowKeysList] = useState([] as any);
   const [loading, setLoading] = useState<boolean>(false);
   const molNameRef = useRef(form.getFieldValue('molName'));
+  const [molName, setMolName] = useState(''); // 使用 state 存储 molName
   const handleSubmit = (molName: string) => {
     form
       .validateFields()
@@ -96,15 +98,17 @@ const OrderManagementTable = ({ queryParams, onUpdated, onDetails, onUpdateOrder
   const updateMolName = (molName: string) => {
     form.setFieldsValue({ molName })
   };
-  useEffect(() => {
-    // 当表单值变化时，更新 ref
-    molNameRef.current = form.getFieldValue('molName');
-  }, [form]); // 依赖 form
 
   useEffect(() => {
-    // 页面加载时或 `molName` 或 `pageParams` 改变时发起请求
-    getSelectTeamList({ ...pageParams, molName: molNameRef.current });
-  }, [pageParams]); // 仅依赖 pageParams，molName 使用 ref 保持稳定
+    const values = form.getFieldsValue();
+    const molNameFromForm = values.molName;
+    setMolName(molNameFromForm); // 每次表单值变化时更新 molName
+
+    // 页面加载时或者 `molName` 或 `pageParams` 改变时发起请求
+    getSelectTeamList({ ...pageParams, molName: molNameFromForm });
+
+    console.log(values, 'values');
+  }, [form, pageParams]); // 只监听 `form` 和 `pageParams` 的变化
   return (
     <OrderManagementTableStyle>
       <div className="RealTimeListqueryFrom">

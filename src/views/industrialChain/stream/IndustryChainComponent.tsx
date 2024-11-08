@@ -26,6 +26,8 @@ const IndustryChainComponent: React.FC<IndustryChainComponentProps> = ({
     updateMolName(molName);
   };
   const handlePageChange = (pageNumber: number, pageSize: number) => {
+    console.log('-----');
+
     updatePageParams(pageNumber, pageSize);
   };
 
