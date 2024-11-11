@@ -29,7 +29,7 @@ export const OrderManagementStyle = styled.div`
     display: -webkit-box;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
     text-overflow: ellipsis;
     }
 }
@@ -128,6 +128,10 @@ export const TeamManagementQueryStyle = styled.div`
 
 `
 export const AddProductStyle = styled.div`
+ .box {
+    display: flex;
+    justify-content: space-between;
+  }
   background: #fff;
   padding: 20px;
   position: relative;
@@ -146,7 +150,7 @@ export const AddProductStyle = styled.div`
     font-style: normal;
     cursor: pointer;
     margin-bottom: 20px;
-  
+    margin-top:15px;
 }
   .ant-typography .labLeft{
     
@@ -211,6 +215,79 @@ export const AddProductStyle = styled.div`
     padding-left: 10px;
     border-right:1px solid #d9d9d9;
     border-bottom:1px solid #d9d9d9;
+  }
+    .bigboxheight{
+    /* max-height: 300px;
+    overflow-y: auto; */
+     width: 500px; 
+    flex: 1;
+  }
+  .displayFlex{
+    display: flex
+  }
+.col {
+    position: relative;
+    width: 120px;
+  }
+
+.item {
+    display: inline-block;
+    width: 120px;
+    padding: 5px;
+    box-sizing: border-box;
+    background: #a2defa;
+    margin-bottom: 5px;
+    text-align: left;
+    font-size: 12px;
+    height: 28px;
+    position: relative;
+    color: #fff;
+    cursor: default ;
+    z-index: 2;
+  }
+.buleBack{
+    /* background: #81d3f8; */
+    background: #fff;
+    font-size: 12px;
+    /* color: #fff; */
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    height: 28px;
+    width: 32px;
+    text-align: center;
+    line-height: 28px;
+    border: 1px solid #a2defa;
+    color: #a2defa;
+  }
+  .specsDescColor{
+    color: #333;
+  }
+.mid {
+    flex: 1;
+    text-align: center;
+  }
+
+.line-box {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 10;
+  }
+.productVOName{
+    overflow: hidden; //超出的文本隐藏
+    text-overflow: ellipsis; //溢出用省略号显示
+    white-space: nowrap;  // 默认不换行；
+    display: inline-block;
+    width: 80px;
+  }
+.leftSide{
+    position: relative;
+    /* left: -190px; */
+  }
+.CanpositionBox{
+    display: flex;
   }
 `
 export const CanvasLineStyle = styled.div`

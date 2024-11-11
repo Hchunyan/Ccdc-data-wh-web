@@ -45,19 +45,19 @@ const IndustryChainComponent: React.FC<IndustryChainComponentProps> = ({
           <Card key={index}>
             <h1 className='productitle'>{item.molName}</h1>
             <p className="product" dangerouslySetInnerHTML={{ __html: item.description }} />
-            {item.appearance && (
+            {item.appearanceState && (
               <p className="productContent">
                 <span className="appearanceName">
                   <span className="spanSize">外观：</span>
-                  {item.appearance}
+                  {item.appearanceState}
                 </span>
               </p>
             )}
-            {item.purpose && (
+            {item.content && (
               <p className="productContent">
-                <span className="appearanceName">
+                <span className="product " >
                   <span className="spanSize">应用：</span>
-                  {item.purpose}
+                  {item.content}
                 </span>
               </p>
             )}

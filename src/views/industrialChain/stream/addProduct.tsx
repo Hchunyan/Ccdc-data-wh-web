@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Tag, Form, Input, Table, Typography, DatePicker, Card, Space, Layout, Pagination, Image, Col, Tabs, Collapse, Row } from 'antd'
 import { message } from 'antd'
+import CanvasLine from './canvasLine.tsx'
 import { PlusCircleOutlined, MinusCircleOutlined } from '@ant-design/icons';
 import { PlusOutlined, MinusOutlined, ArrowRightOutlined } from '@ant-design/icons';
 import { selectEncyclopediaDetail, selectSynthesisRouteList } from 'api'
@@ -253,16 +254,15 @@ const AddProduct: React.FC = () => {
   return (
     <AddProductStyle className='TeamManagementOverview'>
       <Row gutter={24} className="product-detail">
-        <Col span={7}>
+        <Col span={6}>
           <Card bordered={false} >
             <Image
               src={formulaUrl || 'https://chemcloud-1304660855.cos.ap-shanghai.myqcloud.com/cust/202407151110030088.png'}
               alt={chemicalName}
               title={chemicalName}
-              preview={{ visible: false }}
+              preview={false}
               style={{
                 width: '200px', border: '1px solid #ebeef5',
-                height: '200px',      // 同时水平和垂直居中
                 borderRadius: '16px'
               }}// Optionally set preview to false if you don't need image preview
             />
@@ -699,63 +699,39 @@ const AddProduct: React.FC = () => {
         )}
         {tagsList?.includes('上下游产品') && (
           <Card id="BasicInfo" title={<Title level={5} ref={sectionRefs['上下游产品']}>上下游产品</Title>} bordered={false} style={{ padding: 0 }}>
-            <Row gutter={16} style={{ marginBottom: 20 }}>
-              {/* 上游产品部分 */}
-              <Col span={4}>
-                <div >
-                  {precursorProduct?.map(item => (
-                    <Card
-                      key={item.id}
-                      style={{
-                        backgroundColor: '#e0e0e0',
-                        marginBottom: 10,
-                        borderRadius: '8px',
-                        cursor: 'pointer'
-                      }}
-                      bordered={false}
-                    >
-                      <Text onClick={() => selectEncyclopeDetail(item.molName)}> {item.molName}</Text>
-                    </Card>
+            <div className="bigboxheight">
+              <div className={`box ${precursorProduct && precursorProduct.length === 0 ? 'leftSide' : ''}`}>
+                {/* 左列：precursorProduct */}
+                <div className="col left">
+                  {precursorProduct?.map((UpIitem, indexUp) => (
+                    <div className="item" key={indexUp} onClick={() => selectEncyclopeDetail(UpIitem.molName)}>
+                      <span className="productVOName">{UpIitem.molName}</span>
+                    </div>
                   ))}
                 </div>
-              </Col>
 
-              {/* 中间部分 */}
-              <Col span={4}>
-                <div style={{ textAlign: 'center', }}>
-                  <Card
-                    style={{
-                      backgroundColor: '#e0e0e0',
-                      borderRadius: '8px',
-                      marginBottom: 10,
-                      cursor: 'pointer'
-                    }}
-                  >
-                    <Text onClick={() => selectEncyclopeDetail(molName)}>{molName}</Text>
-                  </Card>
+                {/* 中列：当前项 */}
+                <div className="col mid">
+                  <div className="item" onClick={() => selectEncyclopeDetail(molName)}>
+                    <span className="productVOName">{molName}</span>
+                  </div>
+                  <CanvasLine
+                    canvasId={`canvas${id}`}
+                    leftNum={precursorProduct.length}
+                    rightNum={downstreamProduct.length}
+                  />
                 </div>
-              </Col>
 
-              {/* 下游产品部分 */}
-              <Col span={4}>
-                <div >
-                  {downstreamProduct?.map(item => (
-                    <Card
-                      key={item.id}
-                      style={{
-                        backgroundColor: '#e0e0e0',
-                        marginBottom: 10,
-                        borderRadius: '8px',
-                        cursor: 'pointer'
-                      }}
-                      bordered={false}
-                    >
-                      <Text onClick={() => selectEncyclopeDetail(item.molName)}>{item.molName}</Text>
-                    </Card>
+                {/* 右列：downstreamProduct */}
+                <div className="col right">
+                  {downstreamProduct?.map((DowIitem, indexDow) => (
+                    <div className="item" key={indexDow} onClick={() => selectEncyclopeDetail(DowIitem.molName)}>
+                      <span className="productVOName">{DowIitem.molName}</span>
+                    </div>
                   ))}
                 </div>
-              </Col>
-            </Row>
+              </div>
+            </div>
           </Card>
         )}
       </div>
