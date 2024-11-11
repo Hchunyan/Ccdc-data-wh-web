@@ -35,7 +35,7 @@ export const apiSelectCycleTimel = async (params: XhhyRequest) => {
  * @param params
  */
 export const apiSelectUser = async (params: XhhyRequest) => {
-  return await apiPost<XhhyRequest, Array<UserSelectItem>>(`/poc/role/getRoleSelect`, params)
+  return await apiPost<XhhyRequest, Array<UserSelectItem>>(`/datawhapi/getRoleSelect`, params)
 }
 /**
  * 拉取全国省市区三级联动

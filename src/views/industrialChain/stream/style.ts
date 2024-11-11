@@ -21,6 +21,16 @@ export const OrderManagementStyle = styled.div`
       border-bottom: 1px solid #eee;
       padding-bottom: 10px;
     } 
+    .ant-card-head-title {
+    padding: 9px 0;
+    }
+    .product{
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    -webkit-line-clamp: 3;
+    text-overflow: ellipsis;
+    }
 }
 `
 export const DesignatedStyle = styled.div`
@@ -234,6 +244,7 @@ export const CanvasLineStyle = styled.div`
     height: 14px; /* 调整选中标记的高度 */
   }
 }
+
 .bigboxheight{
     /* max-height: 300px;
     overflow-y: auto; */
