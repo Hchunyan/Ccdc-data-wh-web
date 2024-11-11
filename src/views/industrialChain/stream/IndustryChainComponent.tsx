@@ -42,7 +42,8 @@ const IndustryChainComponent: React.FC<IndustryChainComponentProps> = ({
         <Spin size="large" />
       ) : pageData.length > 0 ? (
         pageData.map((item, index) => (
-          <Card key={index} title={item.molName}>
+          <Card key={index}>
+            <h1 className='productitle'>{item.molName}</h1>
             <p className="product" dangerouslySetInnerHTML={{ __html: item.description }} />
             {item.appearance && (
               <p className="productContent">

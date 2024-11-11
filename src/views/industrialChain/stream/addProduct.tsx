@@ -65,18 +65,36 @@ const AddProduct: React.FC = () => {
     setSeeMore(!seeMore);
   };
   const styles = {
+    box: {
+      border: '1px solid #e4e7ed',
+      borderBottom: 'none'
+    },
     container: {
-      marginBottom: '16px',
       display: 'flex',
-      alignItems: 'center',
+      borderBottom: '1px solid #e4e7ed',
+
     },
     label: {
-      width: '150px',
-      textAlign: 'left' as const,  // 确保 'textAlign' 的值被严格检查
+      minWidth: '250px',
+      height: '40px',
+      background: '#f5f7fa',
+      borderright: '1px solid #e4e7ed',
+      borderLeft: '1px solid #e4e7ed',
+      lineHeight: '40px',
+      textAlign: 'center',
+      display: 'inlineblock',
+      paddingRight: '12px',
+      fontWeight: 700,
     },
     value: {
-      marginLeft: '200px',
-      textAlign: 'right' as const, // 确保 'textAlign' 的值被严格检查
+      height: '40px',
+      background: '#fff',
+      whiteSpace: 'nowrap',
+      overflow: 'hidden',
+      lineHeight: '40px',
+      paddingLeft: '14px',
+      textOverflow: 'ellipsis',
+      display: 'inlineblock',
     },
   };
 
@@ -235,39 +253,41 @@ const AddProduct: React.FC = () => {
   return (
     <AddProductStyle className='TeamManagementOverview'>
       <Row gutter={24} className="product-detail">
-        <Col span={8}>
-          <Card bordered={false} bodyStyle={{ padding: 0 }}>
+        <Col span={7}>
+          <Card bordered={false} >
             <Image
               src={formulaUrl || 'https://chemcloud-1304660855.cos.ap-shanghai.myqcloud.com/cust/202407151110030088.png'}
               alt={chemicalName}
               title={chemicalName}
-              style={{ width: '100%' }}
-              preview={{ visible: false }} // Optionally set preview to false if you don't need image preview
+              preview={{ visible: false }}
+              style={{
+                width: '200px', border: '1px solid #ebeef5',
+                height: '200px',      // 同时水平和垂直居中
+                borderRadius: '16px'
+              }}// Optionally set preview to false if you don't need image preview
             />
           </Card>
         </Col>
 
         <Col span={16}>
-          <Card bordered={false} bodyStyle={{ padding: '24px' }}>
-            <Title level={3} title={chemicalName}>
-              {chemicalName}
-            </Title>
+          <Card bordered={false} >
+            <h1 className='productName'>{chemicalName}</h1>
 
-            <Row gutter={[16, 16]} className="product-info">
-              <Col span={12}>
-                <Text strong>CAS No:</Text>
+            <Row gutter={[16, 16]} >
+              <Col span={8}>
+                <Text style={{ color: '#909399' }}>CAS No:</Text>
                 <Text>{casNo || '-'}</Text>
               </Col>
-              <Col span={12}>
-                <Text strong>Formula:</Text>
+              <Col span={14} >
+                <Text style={{ color: '#909399' }}>Formula:</Text>
                 <Text>{molecularFormula}</Text>
               </Col>
-              <Col span={12}>
-                <Text strong>Molecular Weight:</Text>
+              <Col span={8}>
+                <Text style={{ color: '#909399' }}>Molecular Weight:</Text>
                 <Text>{molecularWeight}</Text>
               </Col>
-              <Col span={12}>
-                <Text strong>Suppliers:</Text>
+              <Col span={14}>
+                <Text style={{ color: '#909399' }}>Suppliers:</Text>
                 <Text>
                   All <Tag>{precursorTotalProductNum || 0}</Tag>
                 </Text>
@@ -316,43 +336,44 @@ const AddProduct: React.FC = () => {
       <div>
         {tagsList?.includes('基础信息') && (
           <Card id="BasicInfo" title={<Title level={5} ref={sectionRefs['基础信息']}>基础信息</Title>} bordered={false}>
+            <div style={styles.box}>
+              <div style={styles.container}>
+                <Text strong style={styles.label}>化合物中文名称：</Text>
+                <Text style={styles.value}>{basicInfo?.nameCn || '-'}</Text>
+              </div>
+              <div style={styles.container}>
+                <Text strong style={styles.label}>中文别名：</Text>
+                <Text style={styles.value}>{basicInfo?.synonymsCn || '-'}</Text>
+              </div>
+              <div style={styles.container}>
+                <Text strong style={styles.label}>英文别名：</Text>
+                <Text style={styles.value}>{basicInfo?.synonyms || '-'}</Text>
+              </div>
 
-            <div style={styles.container}>
-              <Text strong style={styles.label}>化合物中文名称：</Text>
-              <Text style={styles.value}>{basicInfo?.nameCn || '-'}</Text>
-            </div>
-            <div style={styles.container}>
-              <Text strong style={styles.label}>中文别名：</Text>
-              <Text style={styles.value}>{basicInfo?.synonymsCn || '-'}</Text>
-            </div>
-            <div style={styles.container}>
-              <Text strong style={styles.label}>英文别名：</Text>
-              <Text style={styles.value}>{basicInfo?.synonyms || '-'}</Text>
-            </div>
+              <div style={styles.container}>
+                <Text strong style={styles.label}>CAS No.：</Text>
+                <Text style={styles.value}>{basicInfo?.casNo || '-'}</Text>
+              </div>
 
-            <div style={styles.container}>
-              <Text strong style={styles.label}>CAS No.：</Text>
-              <Text style={styles.value}>{basicInfo?.casNo || '-'}</Text>
-            </div>
+              <div style={styles.container}>
+                <Text strong style={styles.label}>分子式：</Text>
+                <Text style={styles.value}>{basicInfo?.molecularFormula || '-'}</Text>
+              </div>
 
-            <div style={styles.container}>
-              <Text strong style={styles.label}>分子式：</Text>
-              <Text style={styles.value}>{basicInfo?.molecularFormula || '-'}</Text>
-            </div>
+              <div style={styles.container}>
+                <Text strong style={styles.label}>分子量：</Text>
+                <Text style={styles.value}>{basicInfo?.molecularWeight || '-'}</Text>
+              </div>
 
-            <div style={styles.container}>
-              <Text strong style={styles.label}>分子量：</Text>
-              <Text style={styles.value}>{basicInfo?.molecularWeight || '-'}</Text>
-            </div>
+              <div style={styles.container}>
+                <Text strong style={styles.label}>PSA：</Text>
+                <Text style={styles.value}>{basicInfo?.psa || '-'}</Text>
+              </div>
 
-            <div style={styles.container}>
-              <Text strong style={styles.label}>PSA：</Text>
-              <Text style={styles.value}>{basicInfo?.psa || '-'}</Text>
-            </div>
-
-            <div style={styles.container}>
-              <Text strong style={styles.label}>LogP：</Text>
-              <Text style={styles.value}>{basicInfo?.logP || '-'}</Text>
+              <div style={styles.container}>
+                <Text strong style={styles.label}>LogP：</Text>
+                <Text style={styles.value}>{basicInfo?.logP || '-'}</Text>
+              </div>
             </div>
 
           </Card>
@@ -362,66 +383,68 @@ const AddProduct: React.FC = () => {
       <div>
         {tagsList?.includes('物化性质') && (
           <Card id="BasicInfo" title={<Title level={5} ref={sectionRefs['物化性质']}>物化性质</Title>} bordered={false}>
-            <div style={styles.container}>
-              {/* 化合物中文名称 */}
-              <Text strong style={styles.label}>外观与性状</Text>
-              <Text style={styles.value}>{properties?.appearancePhysicalState || '-'}</Text>
-            </div>
+            <div style={styles.box}>
+              <div style={styles.container}>
+                {/* 化合物中文名称 */}
+                <Text strong style={styles.label}>外观与性状</Text>
+                <Text style={styles.value}>{properties?.appearancePhysicalState || '-'}</Text>
+              </div>
 
-            <div style={styles.container}>
-              {/* Synonyms */}
-              <Text strong style={styles.label}>折射率</Text>
-              <Text style={styles.value}>{properties?.refractiveIndex || '-'}</Text>
-            </div>
+              <div style={styles.container}>
+                {/* Synonyms */}
+                <Text strong style={styles.label}>折射率</Text>
+                <Text style={styles.value}>{properties?.refractiveIndex || '-'}</Text>
+              </div>
 
-            <div style={styles.container}>
-              {/* CAS No. */}
-              <Text strong style={styles.label}>凝固点</Text>
-              <Text style={styles.value}>{properties?.freezingPoint || '-'}</Text>
-            </div>
+              <div style={styles.container}>
+                {/* CAS No. */}
+                <Text strong style={styles.label}>凝固点</Text>
+                <Text style={styles.value}>{properties?.freezingPoint || '-'}</Text>
+              </div>
 
-            <div style={styles.container}>
-              {/* 分子式 */}
-              <Text strong style={styles.label}>闪点</Text>
-              <Text style={styles.value}>{properties?.flashPoint || '-'}</Text>
-            </div>
+              <div style={styles.container}>
+                {/* 分子式 */}
+                <Text strong style={styles.label}>闪点</Text>
+                <Text style={styles.value}>{properties?.flashPoint || '-'}</Text>
+              </div>
 
-            <div style={styles.container}>
-              {/* 熔点 */}
-              <Text strong style={styles.label}>熔点</Text>
-              <Text style={styles.value}>{properties?.meltingPoint || '-'}</Text>
-            </div>
+              <div style={styles.container}>
+                {/* 熔点 */}
+                <Text strong style={styles.label}>熔点</Text>
+                <Text style={styles.value}>{properties?.meltingPoint || '-'}</Text>
+              </div>
 
-            <div style={styles.container}>
-              {/* PSA */}
-              <Text strong style={styles.label}>稳定性</Text>
-              <Text style={styles.value}>{properties?.stability || '-'}</Text>
-            </div>
+              <div style={styles.container}>
+                {/* PSA */}
+                <Text strong style={styles.label}>稳定性</Text>
+                <Text style={styles.value}>{properties?.stability || '-'}</Text>
+              </div>
 
-            <div style={styles.container}>
-              {/* LogP */}
-              <Text strong style={styles.label}>蒸气压</Text>
-              <Text style={styles.value}>{properties?.vaporPressure || '-'}</Text>
-            </div>
-            <div style={styles.container}>
-              {/* LogP */}
-              <Text strong style={styles.label}>密度</Text>
-              <Text style={styles.value}>{properties?.density || '-'}</Text>
-            </div>
-            <div style={styles.container}>
-              {/* LogP */}
-              <Text strong style={styles.label}>水溶解性</Text>
-              <Text style={styles.value}>{properties?.waterSolubility || '-'}</Text>
-            </div>
-            <div style={styles.container}>
-              {/* LogP */}
-              <Text strong style={styles.label}>沸点</Text>
-              <Text style={styles.value}>{properties?.boilingPoint || '-'}</Text>
-            </div>
-            <div style={styles.container}>
-              {/* LogP */}
-              <Text strong style={styles.label}>储存条件</Text>
-              <Text style={styles.value}>{properties?.storageCondition || '-'}</Text>
+              <div style={styles.container}>
+                {/* LogP */}
+                <Text strong style={styles.label}>蒸气压</Text>
+                <Text style={styles.value}>{properties?.vaporPressure || '-'}</Text>
+              </div>
+              <div style={styles.container}>
+                {/* LogP */}
+                <Text strong style={styles.label}>密度</Text>
+                <Text style={styles.value}>{properties?.density || '-'}</Text>
+              </div>
+              <div style={styles.container}>
+                {/* LogP */}
+                <Text strong style={styles.label}>水溶解性</Text>
+                <Text style={styles.value}>{properties?.waterSolubility || '-'}</Text>
+              </div>
+              <div style={styles.container}>
+                {/* LogP */}
+                <Text strong style={styles.label}>沸点</Text>
+                <Text style={styles.value}>{properties?.boilingPoint || '-'}</Text>
+              </div>
+              <div style={styles.container}>
+                {/* LogP */}
+                <Text strong style={styles.label}>储存条件</Text>
+                <Text style={styles.value}>{properties?.storageCondition || '-'}</Text>
+              </div>
             </div>
           </Card>
         )}
@@ -429,76 +452,78 @@ const AddProduct: React.FC = () => {
       <div>
         {tagsList?.includes('安全信息') && (
           <Card id="BasicInfo" title={<Title level={5} ref={sectionRefs['安全信息']}>安全信息</Title>} bordered={false}>
-            <div style={styles.container}>
-              {/* 化合物中文名称 */}
-              <Text strong style={styles.label}>RTECS</Text>
-              <Text style={styles.value}>{safelyInfo?.rtecs || '-'}</Text>
-            </div>
+            <div style={styles.box}>
+              <div style={styles.container}>
+                {/* 化合物中文名称 */}
+                <Text strong style={styles.label}>RTECS</Text>
+                <Text style={styles.value}>{safelyInfo?.rtecs || '-'}</Text>
+              </div>
 
-            <div style={styles.container}>
-              {/* Synonyms */}
-              <Text strong style={styles.label}>危险等级</Text>
-              <Text style={styles.value}>{safelyInfo?.hazardClass || '-'}</Text>
-            </div>
+              <div style={styles.container}>
+                {/* Synonyms */}
+                <Text strong style={styles.label}>危险等级</Text>
+                <Text style={styles.value}>{safelyInfo?.hazardClass || '-'}</Text>
+              </div>
 
-            <div style={styles.container}>
-              {/* CAS No. */}
-              <Text strong style={styles.label}>安全声明</Text>
-              <Text style={styles.value}>{safelyInfo?.safetyStatements || '-'}</Text>
-            </div>
+              <div style={styles.container}>
+                {/* CAS No. */}
+                <Text strong style={styles.label}>安全声明</Text>
+                <Text style={styles.value}>{safelyInfo?.safetyStatements || '-'}</Text>
+              </div>
 
-            <div style={styles.container}>
-              {/* 分子式 */}
-              <Text strong style={styles.label}>海关编码</Text>
-              <Text style={styles.value}>{safelyInfo?.hsCode || '-'}</Text>
-            </div>
+              <div style={styles.container}>
+                {/* 分子式 */}
+                <Text strong style={styles.label}>海关编码</Text>
+                <Text style={styles.value}>{safelyInfo?.hsCode || '-'}</Text>
+              </div>
 
-            <div style={styles.container}>
-              {/* 分子量 */}
-              <Text strong style={styles.label}>WGK Germany</Text>
-              <Text style={styles.value}>{safelyInfo?.wgkGermany || '-'}</Text>
-            </div>
+              <div style={styles.container}>
+                {/* 分子量 */}
+                <Text strong style={styles.label}>WGK Germany</Text>
+                <Text style={styles.value}>{safelyInfo?.wgkGermany || '-'}</Text>
+              </div>
 
-            <div style={styles.container}>
-              {/* PSA */}
-              <Text strong style={styles.label}>危险物分类</Text>
-              <Text style={styles.value}>{properties?.packingGroup || '-'}</Text>
-            </div>
+              <div style={styles.container}>
+                {/* PSA */}
+                <Text strong style={styles.label}>危险物分类</Text>
+                <Text style={styles.value}>{properties?.packingGroup || '-'}</Text>
+              </div>
 
-            <div style={styles.container}>
-              {/* LogP */}
-              <Text strong style={styles.label}>危险品运输编码</Text>
-              <Text style={styles.value}>{properties?.ridadr || '-'}</Text>
-            </div>
-            <div style={styles.container}>
-              {/* LogP */}
-              <Text strong style={styles.label}>危险类别码</Text>
-              <Text style={styles.value}>{properties?.riskStatements || '-'}</Text>
-            </div>
-            <div style={styles.container}>
-              {/* LogP */}
-              <Text strong style={styles.label}>危险品标志</Text>
-              <Text style={styles.value}>{properties?.hazardCodes || '-'}</Text>
-            </div>
-            <div style={styles.container}>
-              {/* LogP */}
-              <Text strong style={styles.label}>危险性防范说明</Text>
-              <Text style={styles.value}>{properties?.cautionStatement || '-'}</Text>
-            </div>
-            <div style={styles.container}>
-              {/* LogP */}
-              <Text strong style={styles.label}>危险性描述</Text>
-              <Text style={styles.value}>{properties?.hazardDeclaration || '-'}</Text>
-            </div>
-            <div style={styles.container}>
-              {/* LogP */}
-              <Text strong style={styles.label}>危险标志</Text>
-              <Text style={styles.value}>{properties?.symbol || '-'}</Text>
-            </div>
-            <div style={styles.container}>
-              {/* LogP */}
-              <Text strong style={styles.label}>信号词</Text>
-              <Text style={styles.value}>{properties?.signalWord || '-'}</Text>
+              <div style={styles.container}>
+                {/* LogP */}
+                <Text strong style={styles.label}>危险品运输编码</Text>
+                <Text style={styles.value}>{properties?.ridadr || '-'}</Text>
+              </div>
+              <div style={styles.container}>
+                {/* LogP */}
+                <Text strong style={styles.label}>危险类别码</Text>
+                <Text style={styles.value}>{properties?.riskStatements || '-'}</Text>
+              </div>
+              <div style={styles.container}>
+                {/* LogP */}
+                <Text strong style={styles.label}>危险品标志</Text>
+                <Text style={styles.value}>{properties?.hazardCodes || '-'}</Text>
+              </div>
+              <div style={styles.container}>
+                {/* LogP */}
+                <Text strong style={styles.label}>危险性防范说明</Text>
+                <Text style={styles.value}>{properties?.cautionStatement || '-'}</Text>
+              </div>
+              <div style={styles.container}>
+                {/* LogP */}
+                <Text strong style={styles.label}>危险性描述</Text>
+                <Text style={styles.value}>{properties?.hazardDeclaration || '-'}</Text>
+              </div>
+              <div style={styles.container}>
+                {/* LogP */}
+                <Text strong style={styles.label}>危险标志</Text>
+                <Text style={styles.value}>{properties?.symbol || '-'}</Text>
+              </div>
+              <div style={styles.container}>
+                {/* LogP */}
+                <Text strong style={styles.label}>信号词</Text>
+                <Text style={styles.value}>{properties?.signalWord || '-'}</Text>
+              </div>
             </div>
           </Card>
         )}
@@ -673,7 +698,7 @@ const AddProduct: React.FC = () => {
           </Card>
         )}
         {tagsList?.includes('上下游产品') && (
-          <Card id="BasicInfo" title={<Title level={5} ref={sectionRefs['上下游产品']}>上下游产品</Title>} bordered={false}>
+          <Card id="BasicInfo" title={<Title level={5} ref={sectionRefs['上下游产品']}>上下游产品</Title>} bordered={false} style={{ padding: 0 }}>
             <Row gutter={16} style={{ marginBottom: 20 }}>
               {/* 上游产品部分 */}
               <Col span={4}>
@@ -697,18 +722,17 @@ const AddProduct: React.FC = () => {
 
               {/* 中间部分 */}
               <Col span={4}>
-                <div style={{ textAlign: 'center', paddingLeft: '10px', paddingRight: '10px' }}>
-                  <div
+                <div style={{ textAlign: 'center', }}>
+                  <Card
                     style={{
                       backgroundColor: '#e0e0e0',
-                      padding: '20px',
                       borderRadius: '8px',
-                      marginBottom: '20px',
+                      marginBottom: 10,
                       cursor: 'pointer'
                     }}
                   >
                     <Text onClick={() => selectEncyclopeDetail(molName)}>{molName}</Text>
-                  </div>
+                  </Card>
                 </div>
               </Col>
 

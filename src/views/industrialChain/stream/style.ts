@@ -23,6 +23,7 @@ export const OrderManagementStyle = styled.div`
     } 
     .ant-card-head-title {
     padding: 9px 0;
+    font-size: 22px;
     }
     .product{
     display: -webkit-box;
@@ -130,6 +131,33 @@ export const AddProductStyle = styled.div`
   background: #fff;
   padding: 20px;
   position: relative;
+  .ant-card-head-title{
+  padding-bottom:9px;
+  }
+  .ant-card-body{
+  padding:14px;
+  }
+  .productName  {
+    font-weight: 700;
+    font-size: 26px;
+    color: #303133;
+    line-height: 32px;
+    text-align: left;
+    font-style: normal;
+    cursor: pointer;
+    margin-bottom: 20px;
+  
+}
+  .ant-typography .labLeft{
+    
+    line-height: 14px;
+    text-align: left;
+    font-style: normal;
+    display: inline-block;
+    }
+    .productName :hover {
+    color: #246df4;
+    }
   .ant-form-item-label > label {
     width: 80px;
     text-align: right;
@@ -190,6 +218,12 @@ export const CanvasLineStyle = styled.div`
     display: flex;
     justify-content: space-between;
   }
+    .ant-card-body{
+    padding-top:5px;
+    }
+    .productitle{
+    margin-bottom:5px;
+    }
   .ProductBox{
     border:1px solid #d9d9d9;
     margin-left: 20px;
