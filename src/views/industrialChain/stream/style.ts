@@ -244,6 +244,7 @@ export const AddProductStyle = styled.div`
     color: #fff;
     cursor: default ;
     z-index: 2;
+     cursor: pointer;
   }
 .buleBack{
     /* background: #81d3f8; */
@@ -384,6 +385,7 @@ export const CanvasLineStyle = styled.div`
     color: #fff;
     cursor: default ;
     z-index: 2;
+     cursor: pointer;
   }
 .buleBack{
     /* background: #81d3f8; */
