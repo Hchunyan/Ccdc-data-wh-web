@@ -88,7 +88,7 @@ const OrderManagement: React.FC = () => {
   const [minder, setMinder] = useState(null)
   const htmlContent = "../../.././../public/echarts.html";
   useEffect(() => {
-    dispatch(setBreadcrumbState({ title: breadcrumb.title, menuName: '百科数据 / 百科分类' }))
+    dispatch(setBreadcrumbState({ title: breadcrumb.title, menuName: '产业数据 / 百科' }))
     // console.log(999, buttonList);
   }, [minder])
   return (

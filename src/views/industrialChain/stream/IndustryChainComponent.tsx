@@ -2,7 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { Button, Row, Col, Spin, Card, Pagination } from 'antd';
 import CanvasLine from './canvasLine.tsx'; // Adjust the import based on your component structure
 import { useNavigate } from 'react-router-dom'
+import { useSelector } from 'react-redux';
+import { setBreadcrumbState } from 'store/slice/title';
+import { RootState } from 'store';
 import { log } from 'console';
+import { useDispatch } from 'react-redux';
 interface IndustryChainComponentProps {
   pageData: any[];  // 产品数据
   totalSize: number; // 总数据量
@@ -21,6 +25,8 @@ const IndustryChainComponent: React.FC<IndustryChainComponentProps> = ({
   buttonList,
 }) => {
   const navigator = useNavigate();
+  const dispatch = useDispatch()
+  const breadcrumb = useSelector((state: RootState) => state.breadcrumbSlice)
   const handleClick = (molName: string) => {
     // 调用父组件传递过来的 handleSubmit 方法，并传递name参数
     updateMolName(molName);
@@ -35,6 +41,7 @@ const IndustryChainComponent: React.FC<IndustryChainComponentProps> = ({
     console.log(casNo, 'casNo');
 
     navigator('/addProduct', { state: { id, casNo, molName, pageNumber, pageSize, } });
+    dispatch(setBreadcrumbState({ title: breadcrumb.title, menuName: `产业数据 / 百科 / ${molName}` }))
   };
   return (
     <div>
