@@ -327,7 +327,7 @@ const AddProduct: React.FC = () => {
         {tagsList?.includes('简介') && (
           <Card id="Description" bordered={false} ref={sectionRefs['简介']} title={<Title level={5} ref={sectionRefs['简介']}>简介</Title>}>
             <Paragraph className="DescriptionSize">
-              {description || '-'}
+              <span dangerouslySetInnerHTML={{ __html: description || '-' }} />
             </Paragraph>
           </Card>
         )}
