@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Button, Row, Col, Spin, Card, Pagination } from 'antd';
+import { Button, Row, Col, Spin, Card, Tooltip, Pagination } from 'antd';
 import CanvasLine from './canvasLine.tsx'; // Adjust the import based on your component structure
 import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux';
@@ -51,7 +51,9 @@ const IndustryChainComponent: React.FC<IndustryChainComponentProps> = ({
         pageData.map((item, index) => (
           <Card key={index}>
             <h1 className='productitle'>{item.molName}</h1>
-            <p className="product" dangerouslySetInnerHTML={{ __html: item.description }} />
+            <Tooltip title={item.description || '-'}>
+              <p className="product" dangerouslySetInnerHTML={{ __html: item.description }} />
+            </Tooltip>
             {item.appearanceState && (
               <p className="productContent">
                 <span className="appearanceName">
@@ -64,7 +66,9 @@ const IndustryChainComponent: React.FC<IndustryChainComponentProps> = ({
               <p className="productContent">
                 <span className="product " >
                   <span className="spanSize">应用：</span>
-                  {item.content}
+                  <Tooltip title={item.content || '-'}>
+                    {item.content}
+                  </Tooltip>
                 </span>
               </p>
             )}
