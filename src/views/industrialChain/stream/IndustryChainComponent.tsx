@@ -51,24 +51,20 @@ const IndustryChainComponent: React.FC<IndustryChainComponentProps> = ({
         pageData.map((item, index) => (
           <Card key={index}>
             <h1 className='productitle'>{item.molName}</h1>
-            <Tooltip title={item.description || '-'}>
-              <p className="product" dangerouslySetInnerHTML={{ __html: item.description }} />
-            </Tooltip>
+            <p className="product" dangerouslySetInnerHTML={{ __html: item.description }} />
             {item.appearanceState && (
               <p className="productContent">
-                <span className="appearanceName">
+                <span >
                   <span className="spanSize">外观：</span>
                   {item.appearanceState}
                 </span>
               </p>
             )}
             {item.content && (
-              <p className="productContent">
+              <p className="productContent" style={{ marginBottom: 20 }}>
                 <span className="product " >
                   <span className="spanSize">应用：</span>
-                  <Tooltip title={item.content || '-'}>
-                    {item.content}
-                  </Tooltip>
+                  {item.content}
                 </span>
               </p>
             )}
