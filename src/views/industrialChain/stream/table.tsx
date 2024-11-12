@@ -7,6 +7,7 @@ import { ColumnsType } from 'antd/lib/table'
 import { useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from 'store'
+import { useLocation } from 'react-router-dom';
 import { setBreadcrumbState } from 'store/slice/title'
 import { XhhyBaseVO } from 'Xhhy-common/common';
 import type { FormInstance } from 'antd/es/form';
@@ -25,6 +26,7 @@ interface Props {
 
 const OrderManagementTable = ({ queryParams, onUpdated, onDetails, onUpdateOrder }: Props) => {
   const [form] = Form.useForm();
+  const location = useLocation();
   const formRef = React.useRef<FormInstance>(null);
   const { confirm } = Modal;
   let navigator = useNavigate();
@@ -99,6 +101,14 @@ const OrderManagementTable = ({ queryParams, onUpdated, onDetails, onUpdateOrder
     form.setFieldsValue({ molName })
     getSelectTeamList({ ...pageParams, molName });
   };
+  useEffect(() => {
+    // 获取 location 对象
+    const { molName, id } = location.state || {};  // 从 state 中解构获取参数
+    if (molName) {
+      form.setFieldsValue({ molName });
+      getSelectTeamList({ ...pageParams, molName });
+    }
+  }, [form]);
   useEffect(() => {
     const values = form.getFieldsValue();
     const molNameFromForm = values.molName;

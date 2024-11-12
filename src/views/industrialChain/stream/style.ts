@@ -150,7 +150,7 @@ export const AddProductStyle = styled.div`
     font-style: normal;
     cursor: pointer;
     margin-bottom: 20px;
-    margin-top:15px;
+    margin-top:10px;
 }
   .ant-typography .labLeft{
     

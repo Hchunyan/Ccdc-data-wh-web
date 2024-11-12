@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { Tag, Form, Input, Table, Typography, DatePicker, Card, Space, Layout, Pagination, Image, Col, Tabs, Collapse, Row } from 'antd'
+import { Tag, Form, Input, Table, Tooltip, Typography, DatePicker, Card, Space, Layout, Pagination, Image, Col, Tabs, Collapse, Row } from 'antd'
 import { message } from 'antd'
 import CanvasLine from './canvasLine.tsx'
 import { PlusCircleOutlined, MinusCircleOutlined } from '@ant-design/icons';
@@ -240,7 +240,10 @@ const AddProduct: React.FC = () => {
     } catch (error) {
     }
   }
-
+  const goDetailList = (molName: string) => {
+    const { id } = location.state || {};
+    navigate('/compound', { state: { molName, id } });
+  }
   const [formLayout, setFormLayout] = useState<LayoutType>('horizontal');
   const { basicInfo, formulaUrl, safelyInfo, properties, downstreamProduct, precursorProduct, precursorTotalProductNum, suppliersChinaNum, productsNum, description } = data || {};
   console.log(basicInfo, 'basicInfo');
@@ -255,17 +258,31 @@ const AddProduct: React.FC = () => {
     <AddProductStyle className='TeamManagementOverview'>
       <Row gutter={24} className="product-detail">
         <Col span={6}>
-          <Card bordered={false} >
-            <Image
-              src={formulaUrl || 'https://chemcloud-1304660855.cos.ap-shanghai.myqcloud.com/cust/202407151110030088.png'}
-              alt={chemicalName}
-              title={chemicalName}
-              preview={false}
+          <Card bordered={false}>
+            <div
               style={{
-                width: '200px', border: '1px solid #ebeef5',
+                width: '200px',
+                height: '200px',
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                overflow: 'hidden', // 防止图片溢出
+                border: '1px solid #ebeef5',
                 borderRadius: '16px'
-              }}// Optionally set preview to false if you don't need image preview
-            />
+              }}
+            >
+              <Image
+                src={formulaUrl || 'https://chemcloud-1304660855.cos.ap-shanghai.myqcloud.com/cust/202407151110030088.png'}
+                alt={chemicalName}
+                title={chemicalName}
+                preview={false}
+                style={{
+                  objectFit: 'contain', // 保持图片比例，确保图片不会被拉伸
+                  maxWidth: '100%', // 防止图片超出容器
+                  maxHeight: '100%' // 防止图片超出容器
+                }}
+              />
+            </div>
           </Card>
         </Col>
 
@@ -343,11 +360,17 @@ const AddProduct: React.FC = () => {
               </div>
               <div style={styles.container}>
                 <Text strong style={styles.label}>中文别名：</Text>
-                <Text style={styles.value}>{basicInfo?.synonymsCn || '-'}</Text>
+                <Tooltip title={basicInfo?.synonymsCn || '-'}>
+                  <Text style={styles.value}>
+                    {basicInfo?.synonymsCn || '-'}
+                  </Text>
+                </Tooltip>
               </div>
               <div style={styles.container}>
                 <Text strong style={styles.label}>英文别名：</Text>
-                <Text style={styles.value}>{basicInfo?.synonyms || '-'}</Text>
+                <Tooltip title={basicInfo?.synonyms || '-'}>
+                  <Text style={styles.value}>{basicInfo?.synonyms || '-'}</Text>
+                </Tooltip>
               </div>
 
               <div style={styles.container}>
@@ -417,7 +440,9 @@ const AddProduct: React.FC = () => {
               <div style={styles.container}>
                 {/* PSA */}
                 <Text strong style={styles.label}>稳定性</Text>
-                <Text style={styles.value}>{properties?.stability || '-'}</Text>
+                <Tooltip title={properties?.stability || '-'}>
+                  <Text style={styles.value}>{properties?.stability || '-'}</Text>
+                </Tooltip>
               </div>
 
               <div style={styles.container}>
@@ -631,7 +656,6 @@ const AddProduct: React.FC = () => {
                       <PlusCircleOutlined className="expandContainer" />
                     )}
                     <Text style={{
-                      marginBottom: 20,
                       cursor: 'pointer'
                     }}>Reaction details</Text>
                   </div>
@@ -664,7 +688,7 @@ const AddProduct: React.FC = () => {
                             bordered
                             pagination={false}
                             rowClassName="tableHead"
-                            style={{ width: '100%' }}
+                            style={{ width: '100%', marginTop: 10 }}
                             showHeader
                             scroll={{ y: 500 }}
                             headerClassName="tableHead"
@@ -704,7 +728,7 @@ const AddProduct: React.FC = () => {
                 {/* 左列：precursorProduct */}
                 <div className="col left">
                   {precursorProduct?.map((UpIitem, indexUp) => (
-                    <div className="item" key={indexUp} onClick={() => selectEncyclopeDetail(UpIitem.molName)}>
+                    <div className="item" key={indexUp} onClick={() => goDetailList(UpIitem.molName)}>
                       <span className="productVOName">{UpIitem.molName}</span>
                     </div>
                   ))}
@@ -712,7 +736,7 @@ const AddProduct: React.FC = () => {
 
                 {/* 中列：当前项 */}
                 <div className="col mid">
-                  <div className="item" onClick={() => selectEncyclopeDetail(molName)}>
+                  <div className="item">
                     <span className="productVOName">{molName}</span>
                   </div>
                   <CanvasLine
@@ -725,7 +749,7 @@ const AddProduct: React.FC = () => {
                 {/* 右列：downstreamProduct */}
                 <div className="col right">
                   {downstreamProduct?.map((DowIitem, indexDow) => (
-                    <div className="item" key={indexDow} onClick={() => selectEncyclopeDetail(DowIitem.molName)}>
+                    <div className="item" key={indexDow} onClick={() => goDetailList(DowIitem.molName)}>
                       <span className="productVOName">{DowIitem.molName}</span>
                     </div>
                   ))}
