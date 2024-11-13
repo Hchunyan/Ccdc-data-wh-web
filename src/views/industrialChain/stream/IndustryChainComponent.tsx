@@ -80,17 +80,19 @@ const IndustryChainComponent: React.FC<IndustryChainComponentProps> = ({
                 </div>
 
                 {/* 中列：当前项 */}
-                <div className="col mid">
-                  <div className="item" onClick={() => handleClick(item.molName)}>
-                    <span className="productVOName">{item.molName}</span>
+                {/* 中列：当前项 */}
+                {(item.precursorProduct?.length > 0 || item.downstreamProduct?.length > 0) && (
+                  <div className="col mid">
+                    <div className="item" onClick={() => handleClick(item.molName)}>
+                      <span className="productVOName">{item.molName}</span>
+                    </div>
+                    <CanvasLine
+                      canvasId={`canvas${item.id}`}
+                      leftNum={item.precursorProduct.length}
+                      rightNum={item.downstreamProduct.length}
+                    />
                   </div>
-                  <CanvasLine
-
-                    canvasId={`canvas${item.id}`}
-                    leftNum={item.precursorProduct.length}
-                    rightNum={item.downstreamProduct.length}
-                  />
-                </div>
+                )}
 
                 {/* 右列：downstreamProduct */}
                 <div className="col right">
