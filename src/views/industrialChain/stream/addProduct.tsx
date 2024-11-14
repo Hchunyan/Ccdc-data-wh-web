@@ -23,18 +23,6 @@ const layout = {
   labelCol: { span: 5 },
   wrapperCol: { span: 16 },
 };
-const wrapImg = {
-  width: '95px',
-  height: '95px',
-  lineHeight: '93px',
-  border: '1px solid #ddd',
-  overflow: 'hidden',
-  textAlign: 'left',
-  background: '#fff',
-  padding: '1px',
-  marginBottom: '10px',
-
-};
 
 const AddProduct: React.FC = () => {
   const buttonList = useSelector((state: RootState) => state.buttonListSlice.buttonList)
@@ -574,112 +562,107 @@ const AddProduct: React.FC = () => {
         )}
         {tagsList?.includes('合成路线') && (
           <Card id="BasicInfo" title={<Title level={5} ref={sectionRefs['合成路线']}>合成路线</Title>} bordered={false}>
+            <>  <h5 style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              Synthesis Route
+              <div>
+                Total <span style={{ margin: '0 6px' }}>{totalSize}</span> synthetic routes
+              </div>
+            </h5>
+            </>
             {pageData?.map((itemData, index) => (
-              <div key={index}>
-                <Space>
-                  {/* 渲染原料列表 */}
-                  {itemData.rawMaterialList && (
-                    <ul className="cpd-l">
-                      {itemData?.rawMaterialList?.map((item, itemIndex) => (
-                        <React.Fragment key={itemIndex}>
-                          <li>
-                            <div className="wrapImg">
-                              <span>
-                                <img
-                                  style={{ width: '150px' }}
-                                  src={item.structuralFormulaPicture}
-                                  alt="structural formula"
-                                />
-                              </span>
-                            </div>
-                            <p>{item.productCas}</p>
-                            <p className="cn-name elli" title={item.molName}>
-                              {item.molName}
-                            </p>
-                          </li>
+              <div key={index} style={{ marginTop: '20px' }}>
+                <Row >
+                  <Col style={{ display: 'flex' }}>
+                    {itemData.rawMaterialList.map((items, indexs) => (
+                      <div key={`${indexs}-s`} style={{ textAlign: 'left', padding: '0 15px', position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
 
-                          {/* 渲染添加图标 */}
-                          {itemIndex !== itemData.rawMaterialList.length - 1 && (
-                            <li className="ico">
-                              <i className="add" />
-                            </li>
+                        {/* 图片区域 */}
+                        <div style={{ width: '97px', height: '97px', border: '1px solid #ddd', backgroundColor: '#fff', marginBottom: '10px', position: 'relative' }}>
+                          <Image
+                            width={95}
+                            height={95}
+                            src={items.structuralFormulaPicture || 'img_placeholder.png'}
+                            alt=""
+                            preview={false}
+                          />
+
+                          {/* 右侧的加号，仅在非最后一个元素时显示 */}
+                          {indexs !== itemData.rawMaterialList.length - 1 && (
+                            <span style={{
+                              fontSize: '24px',
+                              fontWeight: 'bold',
+                              position: 'absolute',
+                              right: '-20px',  // 控制加号的位置
+                              top: '50%',      // 垂直居中
+                              transform: 'translateY(-50%)'
+                            }}>+</span>
                           )}
-                        </React.Fragment>
-                      ))}
-                    </ul>
-                  )}
-                  <div className="arrow-wrap" style={{ margin: 'auto', fontSize: '44px', marginLeft: '20px', marginright: '20px' }}>
-                    <ArrowRightOutlined />
-                  </div>
-                  {/* 渲染组合物列表 */}
-                  {itemData.compositioList && (
-                    <div className="arrow-wrap">
-                      <i className="arrow" />
-                      {itemData?.compositioList?.map((composition, compositionIndex) => (
-                        <ul className="cpd-l">
-                          {itemData?.compositioList?.map((item, itemIndex) => (
-                            <React.Fragment key={itemIndex}>
-                              <li>
-                                <div className="wrapImg">
-                                  <span>
-                                    <img
-                                      style={{ width: '150px' }}
-                                      src={item.structuralFormulaPicture}
-                                      alt="structural formula"
-                                    />
-                                  </span>
-                                </div>
-                                <p>{item.productCas}</p>
-                                <p className="cn-name elli" title={item.molName}>
-                                  {item.molName}
-                                </p>
-                              </li>
+                        </div>
 
-                              {/* 渲染添加图标 */}
-                              {itemIndex !== itemData.rawMaterialList.length - 1 && (
-                                <li className="ico">
-                                  <i className="add" />
-                                </li>
-                              )}
-                            </React.Fragment>
-                          ))}
-                        </ul>
-                      ))}
-                    </div>
-                  )}
-                </Space>
-                <div>
-                  <div onClick={toggleView} className="flex Reactiondetails">
-                    {viewMore ? (
-                      <MinusCircleOutlined className="expandContainer" />
-                    ) : (
-                      <PlusCircleOutlined className="expandContainer" />
-                    )}
-                    <Text style={{
-                      cursor: 'pointer'
-                    }}>Reaction details</Text>
-                  </div>
+                        {/* 图片下方的文本信息 */}
+                        <p style={{ marginBottom: '5px' }}>{items.cas}</p>
+                        <Tooltip title={items.nameEn}>
+                          <p style={{ color: '#555', fontWeight: '700', fontSize: '14px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', width: '97px' }}>
+                            {items.nameEn}
+                          </p>
+                        </Tooltip>
+                      </div>
+                    ))}
+                  </Col>
+
+
+                  {/* Arrow */}
+                  <Col
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      flex: '0 0 10px',  // Fixed width for arrow column
+                      margin: '0 20px 80px 20px' // Arrow spacing to the left
+                    }}
+                  >
+                    <ArrowRightOutlined style={{ fontSize: '60px', color: '#000' }} />
+                  </Col>
+
+                  {/* Composition List */}
+                  <Col style={{ display: 'flex', flex: '1', alignItems: 'flex-start' }}>
+                    {itemData.compositioList.map((itemi, indexi) => (
+                      <div key={`${indexi}-b`} style={{ textAlign: 'left', padding: '0 15px' }}>
+                        <div style={{ width: '97px', height: '97px', border: '1px solid #ddd', backgroundColor: '#fff', marginBottom: '10px' }}>
+                          <Image
+                            width={95}
+                            height={95}
+                            src={itemi.structuralFormulaPicture || 'img_placeholder.png'}
+                            alt=""
+                            preview={false}
+                          />
+                        </div>
+                        <p style={{ marginBottom: '5px' }}>{itemi.cas}</p>
+                        <Tooltip title={itemi.nameEn}>
+                          <p style={{ color: '#555', fontWeight: '700', fontSize: '14px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', width: '97px' }}>{itemi.nameEn}</p>
+                        </Tooltip>
+                        {indexi !== itemData.compositioList.length - 1 && (
+                          <i
+                            style={{
+                              margin: '0 5px',
+                              display: 'inline-block',
+                              width: '55px',
+                              height: '30px',
+                              backgroundImage: 'url(add_icon.png)',
+                              backgroundPosition: '-73px -346px',
+                            }}
+                          />
+                        )}
+                      </div>
+                    ))}
+                  </Col>
+                </Row>
+
+                < div >
                   <div>
                     {/* 如果有reactionDescriptionList数据 */}
                     {itemData.reactionDescriptionList && itemData.reactionDescriptionList.length > 0 && (
                       <div>
-                        {/* 如果数据量大于2条，显示"View More"按钮 */}
-                        {itemData.reactionDescriptionList.length > 2 && (
-                          <div onClick={toggleView} className="flex Reactiondetails">
-                            {viewMore ? (
-                              <>
-                                <MinusOutlined className="expandContainer" />
-                                <Text className="referenceLeft">View Less</Text>
-                              </>
-                            ) : (
-                              <>
-                                <PlusOutlined className="expandContainer" />
-                                <Text className="referenceLeft">View More</Text>
-                              </>
-                            )}
-                          </div>
-                        )}
-
                         {/* 根据viewMore的值来控制表格显示 */}
                         {viewMore && (
                           <Table
@@ -719,46 +702,49 @@ const AddProduct: React.FC = () => {
                   showTotal={(total) => `共 ${total} 条`}
                 />
               </div>}
-          </Card>
-        )}
-        {tagsList?.includes('上下游产品') && (
-          <Card id="BasicInfo" title={<Title level={5} ref={sectionRefs['上下游产品']}>上下游产品</Title>} bordered={false} style={{ padding: 0 }}>
-            <div className="bigboxheight">
-              <div className={`box ${precursorProduct && precursorProduct.length === 0 ? 'leftSide' : ''}`}>
-                {/* 左列：precursorProduct */}
-                <div className="col left">
-                  {precursorProduct?.map((UpIitem, indexUp) => (
-                    <div className="item" key={indexUp} onClick={() => goDetailList(UpIitem.molName)}>
-                      <span className="productVOName">{UpIitem.molName}</span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* 中列：当前项 */}
-                <div className="col mid">
-                  <div className="item">
-                    <span className="productVOName">{molName}</span>
+          </Card >
+        )
+        }
+        {
+          tagsList?.includes('上下游产品') && (
+            <Card id="BasicInfo" title={<Title level={5} ref={sectionRefs['上下游产品']}>上下游产品</Title>} bordered={false} style={{ padding: 0 }}>
+              <div className="bigboxheight">
+                <div className={`box ${precursorProduct && precursorProduct.length === 0 ? 'leftSide' : ''}`}>
+                  {/* 左列：precursorProduct */}
+                  <div className="col left">
+                    {precursorProduct?.map((UpIitem, indexUp) => (
+                      <div className="item" key={indexUp} onClick={() => goDetailList(UpIitem.molName)}>
+                        <span className="productVOName">{UpIitem.molName}</span>
+                      </div>
+                    ))}
                   </div>
-                  <CanvasLine
-                    canvasId={`canvas${id}`}
-                    leftNum={precursorProduct.length}
-                    rightNum={downstreamProduct.length}
-                  />
-                </div>
 
-                {/* 右列：downstreamProduct */}
-                <div className="col right">
-                  {downstreamProduct?.map((DowIitem, indexDow) => (
-                    <div className="item" key={indexDow} onClick={() => goDetailList(DowIitem.molName)}>
-                      <span className="productVOName">{DowIitem.molName}</span>
+                  {/* 中列：当前项 */}
+                  <div className="col mid">
+                    <div className="item">
+                      <span className="productVOName">{molName}</span>
                     </div>
-                  ))}
+                    <CanvasLine
+                      canvasId={`canvas${id}`}
+                      leftNum={precursorProduct.length}
+                      rightNum={downstreamProduct.length}
+                    />
+                  </div>
+
+                  {/* 右列：downstreamProduct */}
+                  <div className="col right">
+                    {downstreamProduct?.map((DowIitem, indexDow) => (
+                      <div className="item" key={indexDow} onClick={() => goDetailList(DowIitem.molName)}>
+                        <span className="productVOName">{DowIitem.molName}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
-          </Card>
-        )}
-      </div>
+            </Card>
+          )
+        }
+      </div >
     </AddProductStyle >
   )
 }
