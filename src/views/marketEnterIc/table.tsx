@@ -4,19 +4,18 @@ import { MemberManagementTableStyle } from './style'
 import type { CheckboxChangeEvent } from 'antd/es/checkbox';
 import bgimg5 from './../../../assets/icon/shouruo.png';
 import { Pagination, PageParams, IQuotationReportItem, ITeammembersReportQuery } from 'model'
-import { apiSelectQuotaList, apiDisableMember, apiExportIncomeAnalysisOrderList, apiEnableMember, apiSelectQuotaStatusList } from 'api'
+import { apiSelectQuotaList, selectEnterCondition, selectAreaTreeListapi, exportMarketEnter, apiEnableMember, apiSelectQuotaStatusList } from 'api'
 import { ColumnsType } from 'antd/lib/table'
 import { useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from 'store'
 import { setBreadcrumbState } from 'store/slice/title'
-import { XhhyBaseVO } from 'Xhhy-common/common';
 import type { FormInstance } from 'antd/es/form';
-import type { DatePickerProps } from 'antd';
-import { teamNameHide, phoneHide, nameHide, emailHide } from 'utils/index';
+import { nameHide } from 'utils/index';
 import {
   ExclamationCircleOutlined
 } from '@ant-design/icons'
+import { log } from 'console';
 const { RangePicker } = DatePicker;
 interface Props {
   queryParams: ITeammembersReportQuery
@@ -25,21 +24,28 @@ interface Props {
   onAdd?: (e: any) => void
 }
 
-const MemberManagementTable = ({ queryParams, onUpdated, onDetails, onAdd }: Props) => {
+const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
   const [form] = Form.useForm();
   const [dynamicTags1, setDynamicTags1] = useState<string[]>([]);
   const [checked, setChecked] = useState(true);
   const [dynamicTags2, setDynamicTags2] = useState<string[][]>([]);
+  const [selectAreaTreeList, setselectAreaTreeList] = useState<string[][]>([]);
   const [queryConditions, setQueryConditions] = useState({
-    companyTypeList: [{ name: "企业类型1" }, { name: "企业类型2" }],
-    contactsList: [{ name: "电话" }, { name: "邮箱" }],
-    registeredCapitalList: [{ name: "电话" }, { name: "邮箱" }],
-    incorporationDateList: [{ name: "电话" }, { name: "邮箱" }]
+    registeredCapitalList: [],
+    inquiryTreeList: [],
+    organizationList: [],
+    businessStatusList: [],
+    incorporationDateList: [],
+
   });
   const formRef = React.useRef<FormInstance>(null);
   const { confirm } = Modal;
   let navigator = useNavigate();
   const dispatch = useDispatch();
+  const [queryParams, setQueryParams] = useState({}); // 用于存储查询条件
+  const [pageParams, setPageParams] = useState({ pageNumber: 1, pageSize: 10 }); // 用于存储分页信息
+  const [compStatusArray, setCompStatusArray] = useState([]); // 存储选中的数组
+
   const breadcrumb = useSelector((state: RootState) => state.breadcrumbSlice);
   const buttonList = useSelector((state: RootState) => state.buttonListSlice.buttonList);
   const [userSelect, setUserSelect] = useState([]);
@@ -47,125 +53,78 @@ const MemberManagementTable = ({ queryParams, onUpdated, onDetails, onAdd }: Pro
   const [isShow, setIsShow] = useState<boolean>(false);
   const [teamManagementList, setTeamManagementList] = useState([] as any);
   const [pagination, setPagination] = useState<Pagination>({ totalSize: 0 });
-  const [pageParams, setPageParams] = useState<PageParams>({ pageSize: 10, pageNumber: 1 });
   const columns: ColumnsType<IQuotationReportItem> = [
     {
-      title: '企业名称', align: 'center', width: 80, fixed: 'left', dataIndex: 'quotaNo',
+      title: '企业名称', align: 'center', width: 80, fixed: 'left', dataIndex: 'companyName',
       render: (text, record) => (
         <Space size="middle">
           <a onClick={() => onDetailsFun(record)}>{text}</a>
         </Space>
       )
     },
-    { title: '曾用名', align: 'center', width: 80, dataIndex: 'inquiryNo', },
-    { title: '英文名', align: 'center', width: 80, dataIndex: 'dataSource' },
-    { title: '统一社会信用代码', align: 'center', width: 80, ellipsis: true, dataIndex: 'supplierCompany' },
+    { title: '曾用名', align: 'center', width: 80, dataIndex: 'oldName', },
+    { title: '英文名', align: 'center', width: 80, dataIndex: 'enName' },
+    { title: '统一社会信用代码', align: 'center', width: 80, ellipsis: true, dataIndex: 'socialId' },
     {
-      title: '企业简介', align: 'center', width: 80, dataIndex: 'contactName',
-      render: (text, record) => (
-        <Space size="middle">
-          {nameHide(text)}
-        </Space>
-      )
+      title: '企业简介', align: 'center', width: 80, dataIndex: 'companyProfile',
     },
     {
-      title: '经营范围', align: 'center', width: 80, dataIndex: 'contactMobile',
-      render: (text, record) => (
-        <Space size="middle">
-          {phoneHide(text)}
-        </Space>
-      )
+      title: '经营范围', align: 'center', width: 80, dataIndex: 'business', ellipsis: true,
     },
-    { title: '法定代表人', align: 'center', width: 90, ellipsis: true, dataIndex: 'productNameDetail' },
-    { title: '联系电话', align: 'center', width: 80, dataIndex: 'goodsPrice' },
+    { title: '法定代表人', align: 'center', width: 90, ellipsis: true, dataIndex: 'lawPerson' },
+    { title: '联系电话', align: 'center', width: 80, dataIndex: 'tel' },
     {
-      title: '更多联系方式', align: 'center', width: 80, dataIndex: 'followPersonName',
-      render: (text, record) => (
-        <Space size="middle">
-          {nameHide(text)}
-        </Space>
-      )
+      title: '更多联系方式', align: 'center', width: 80, dataIndex: 'moreTel',
     },
     {
-      title: '邮箱', align: 'center', width: 80, dataIndex: 'createdBy',
-      render: (text, record) => (
-        <Space size="middle">
-          {nameHide(text)}
-        </Space>
-      )
+      title: '邮箱', align: 'center', width: 80, dataIndex: 'email',
     },
-    { title: '登记状态', align: 'center', width: 80, dataIndex: 'quotaDate' },
-    { title: '成立日期', align: 'center', width: 80, dataIndex: 'quotaEndDate' },
-    { title: '注册资本', align: 'center', width: 80, dataIndex: 'payStatusDesc' },
-    { title: '所属省市区', align: 'center', width: 80, dataIndex: 'quotaStatusDesc' },
+    { title: '登记状态', align: 'center', width: 80, dataIndex: 'compStatus' },
+    { title: '成立日期', align: 'center', width: 80, dataIndex: 'conpCreatTime' },
+    { title: '注册资本', align: 'center', width: 80, dataIndex: 'registeredCapital' },
+    { title: '所属省市区', align: 'center', width: 80, dataIndex: 'province' },
     {
       title: '企业注册地址',
       align: 'center',
-      key: 'operation',
+      key: 'address',
     },
-    { title: '营业期限', align: 'center', width: 80, dataIndex: 'payStatusDesc' },
-    { title: '企业规模', align: 'center', width: 80, dataIndex: 'quotaStatusDesc' },
-    { title: '参保人数', align: 'center', width: 80, dataIndex: 'payStatusDesc' },
+    { title: '营业期限', align: 'center', width: 80, dataIndex: 'operatingTerm' },
+    { title: '企业规模', align: 'center', width: 80, dataIndex: 'companyScale' },
+    { title: '参保人数', align: 'center', width: 80, dataIndex: 'people' },
     {
-      title: '参保人员所述年报', align: 'center', width: 80, dataIndex: 'quotaStatusDesc'
+      title: '参保人员所述年报', align: 'center', width: 80, dataIndex: 'peopleYear'
     },
-    { title: '企业(机构)类型', align: 'center', width: 80, dataIndex: 'payStatusDesc' },
-    { title: '国标行业门类', align: 'center', width: 80, dataIndex: 'quotaStatusDesc' },
-    { title: '国标行业大类', align: 'center', width: 80, dataIndex: 'payStatusDesc' },
-    { title: '国标行业中类', align: 'center', width: 80, dataIndex: 'quotaStatusDesc' },
-    { title: '国标行业小类', align: 'center', width: 80, dataIndex: 'payStatusDesc' },
-    { title: '官网网址', align: 'center', width: 80, dataIndex: 'quotaStatusDesc' },
-    { title: '通信地址', align: 'center', width: 80, dataIndex: 'payStatusDesc' },
+    { title: '企业(机构)类型', align: 'center', width: 80, dataIndex: 'companyType' },
+    { title: '国标行业门类', align: 'center', width: 80, dataIndex: 'industry' },
+    { title: '国标行业大类', align: 'center', width: 80, dataIndex: 'industryCategory' },
+    { title: '国标行业中类', align: 'center', width: 80, dataIndex: 'industryClass' },
+    { title: '国标行业小类', align: 'center', width: 80, dataIndex: 'industrySubCategory' },
+    { title: '官网网址', align: 'center', width: 80, dataIndex: 'web' },
+    { title: '通信地址', align: 'center', width: 80, dataIndex: 'reportAddress' },
 
   ];
-  const optionsAddress = [
-    {
-      value: "province1",
-      label: "Province 1",
-      children: [
-        {
-          value: "city1",
-          label: "City 1",
-          children: [
-            {
-              value: "district1",
-              label: "District 1",
-            },
-          ],
-        },
-      ],
-    },
-    {
-      value: "province2",
-      label: "Province 2",
-      children: [
-        {
-          value: "city2",
-          label: "City 2",
-          children: [
-            {
-              value: "district2",
-              label: "District 2",
-            },
-          ],
-        },
-      ],
-    },
-  ];
   const getEnterQueryCondition = async () => {
-    // 模拟 API 调用
-    return {
-      companyTypeList: [{ name: "企业类型1" }, { name: "企业类型2" }],
-      contactsList: [{ name: "电话" }, { name: "邮箱" }],
-      registeredCapitalList: [{ name: "100万以下" }, { name: "500万以上" }],
-      incorporationDateList: [{ name: "1年内" }, { name: "5年以上" }]
-    };
-  };
-  /** 报价单状态拉框 */
-  const getSelectIndustry = () => {
     try {
-      apiSelectQuotaStatusList({}).then(res => {
-        setUserSelect(res)
+      selectEnterCondition({}).then(res => {
+        setQueryConditions({
+          businessStatusList: res.businessStatusList,
+          incorporationDateList: res.incorporationDateList,
+          inquiryTreeList: res.inquiryTreeList,// 所属行业
+          organizationList: res.organizationList, //  企业类型
+          registeredCapitalList: res.registeredCapitalList, //  注册资本
+        })
+
+      })
+    } catch (error) {
+    }
+
+  };
+  /** 省的下拉框 */
+  const apiselectAreaTreeList = () => {
+    try {
+      selectAreaTreeListapi({}).then(res => {
+        console.log(res, 'res');
+        setselectAreaTreeList(res)
       })
     } catch (error) {
     }
@@ -174,71 +133,10 @@ const MemberManagementTable = ({ queryParams, onUpdated, onDetails, onAdd }: Pro
     console.log('checked = ', e.target.checked);
     setChecked(e.target.checked);
   };
-  const handleAddKeyword = () => {
-    const keyWord = form.getFieldValue('keyWord');
-    if (keyWord) {
-      setDynamicTags1([...dynamicTags1, keyWord]);
-      form.resetFields(['keyWord']);
-    } else {
-      message.warning('请输入关键词');
-    }
-  };
 
-  const handleAddProduct = () => {
-    const relatedProducts = form.getFieldValue('relatedProducts');
-    if (relatedProducts && relatedProducts.length) {
-      setDynamicTags2([...dynamicTags2, relatedProducts]);
-      form.resetFields(['relatedProducts']);
-    } else {
-      message.warning('请输入经营产品');
-    }
-  };
-
-  const handleCloseTag1 = (tag: string) => {
-    setDynamicTags1(dynamicTags1.filter((t) => t !== tag));
-  };
-
-  const handleCloseTag2 = (tag: string[]) => {
-    setDynamicTags2(dynamicTags2.filter((t) => t !== tag));
-  };
-
-  const onFinish = (values: any) => {
-    console.log('Form Submitted:', values);
-  };
-
-  const onReset = () => {
-    form.resetFields();
-    setDynamicTags1([]);
-    setDynamicTags2([]);
-  };
-  // 审核
-  const toExamine = (e: any) => {
-    onAdd(e);
-  }
-  // 刷新
-  const handleSubmit = () => {
-    form.validateFields().then(params => {
-      console.log('values', params);
-      if (params.rangePicker) {
-        params.rangePicker = [params.rangePicker[0].format('YYYY-MM-DD'), params.rangePicker[1].format('YYYY-MM-DD')]
-        params.createdDateBegin = params.rangePicker[0];
-        params.createdDateEnd = params.rangePicker[1];
-      }
-      let pageParams = { pageNumber: 1, pageSize: 10 }
-      setParamsQuery(params)
-      setPageParams(pageParams)
-      // getSelectMemberList();
-      try {
-      } catch (error) {
-      }
-    }).catch(info => {
-      console.log('Validate Failed:', info)
-    })
-
-  };
   // 收入分析-导出明细列表
   const getExportIncomeAnalysisOrderList = (paramsQuery) => {
-    apiExportIncomeAnalysisOrderList(paramsQuery).then(res => {
+    exportMarketEnter(paramsQuery).then(res => {
       window.location.href = res.filePath;
       console.log('导出成功')
     })
@@ -247,53 +145,118 @@ const MemberManagementTable = ({ queryParams, onUpdated, onDetails, onAdd }: Pro
     try {
       apiSelectQuotaList({ ...paramsQuery, ...pageParams }).then(res => {
         setPagination({ totalSize: res.totalSize })
+        console.log(res, 'res');
+
         setTeamManagementList(res.pageData);
       })
     } catch (error) {
     }
   }
-  // 编辑
-  const updateTeam = (e: any) => {
-    onUpdated(e);
-  }
   const onDetailsFun = (e: any) => {
     onDetails(e);
   }
-  const details = (record) => {
-    navigator(`/reportDetail/${record.id}`);
-    dispatch(setBreadcrumbState({ title: breadcrumb.title, menuName: '报表管理 / 报表详情' }))
-  }
-  // const [pagination, setPagination] = useState<Pagination>({})
-  // const [reportFromList, setReportFromList] = useState([] as any)
-  // const getReportFromList = () => {
-  //   apiSelectIncomeAnalysisOrderList({ ...queryParams}).then(res => {
-
-  //     let { pageData, ...pagination_ } = res
-  //     setReportFromList(pageData)
-  //     setPagination(pagination_)
-  //   })
-  // }
+  const transformAreaTree = (data) => {
+    return data.map(item => ({
+      value: item.areaId,
+      label: item.areaName,
+      children: item.childList ? transformAreaTree(item.childList) : []
+    }));
+  };
+  const transformedAreaTreeList = transformAreaTree(selectAreaTreeList);
   const handlePageChange = (page, pageSize) => {
     let pageParams = { pageNumber: page, pageSize: pageSize }
     setPageParams(pageParams)
   }
+  const transformIndustryTree = (data) => {
+    return data.map(item => ({
+      value: item.id,                 // 使用 id 作为 value
+      label: item.industryName,       // 使用 industryName 作为 label
+      children: item.childList ? transformIndustryTree(item.childList) : [] // 递归处理子节点
+    }));
+  };
+  const onFinish = (values) => {
+    console.log('Form values:', values);  // 打印提交的表单数据
+    // 处理查询逻辑
+    const queryData = {
+      ...values,
+      pageNumber: 1, // 查询时从第一页开始
+      pageSize: pageParams.pageSize, // 保持当前每页条数
+    };
+    setPageParams({ pageNumber: 1, pageSize: pageParams.pageSize });
+    setQueryParams(queryData); // 更新查询条件
+    console.log("查询参数：", queryData);
+
+    // 发起查询请求
+    apiSelectQuotaList(queryData)
+      .then((res) => {
+        setTeamManagementList(res.pageData); // 更新表格数据
+        setPagination({ totalSize: res.totalSize }); // 更新总条数
+        console.log("查询成功，数据：", res.pageData);
+      })
+      .catch((error) => {
+        console.error("查询失败：", error);
+      });
+  };
+  const handleCompStatusChange = (checkedValues) => {
+    setCompStatusArray(checkedValues); // 更新状态为数组
+    console.log('当前选中值数组:', checkedValues);
+  };
+
+  const onReset = () => {
+    form.resetFields(); // 重置表单
+    setQueryParams({}); // 清空查询参数
+    setPageParams({ pageNumber: 1, pageSize: 10 }); // 重置分页到第一页，默认每页10条
+    setDynamicTags1([]); // 如果有动态标签，清空
+    setDynamicTags2([]); // 如果有动态标签，清空
+    console.log("表单已重置");
+
+    // 重新获取初始数据
+    apiSelectQuotaList({ pageNumber: 1, pageSize: 10 })
+      .then((res) => {
+        setTeamManagementList(res.pageData); // 更新表格数据
+        setPagination({ totalSize: res.totalSize }); // 更新总条数
+        console.log("重置后数据加载成功：", res.pageData);
+      })
+      .catch((error) => {
+        console.error("重置后数据加载失败：", error);
+      });
+  };
+
+  const transformedIndustryList = transformIndustryTree(queryConditions.inquiryTreeList);
   useEffect(() => {
     getEnterQueryCondition();
-    // getSelectMemberList();
-    // getReportFromList();
-    // handllonding()
-  }, [pageParams, queryParams])
+    getSelectMemberList();
+    apiselectAreaTreeList();
+  }, [])
   return (
     <MemberManagementTableStyle>
       <div className="RealTimeListqueryFrom">
-        <Form form={form} onFinish={onFinish} layout="vertical" autoComplete="off">
+        <Form form={form} onFinish={onFinish}
+          initialValues={{
+            compStatusList: [],
+            "cityList": [],
+            "compCreatTimeList": [],
+            "companyName": "",
+            "companyTypeList": [],
+            "districtList": [],
+            "industryCategoryList": [],
+            "industryList": [],// 默认值为空数组
+          }} layout="vertical" autoComplete="off">
           {/* 省份地区 */}
           <Col span={24}>
-            <Form.Item name="address">
+            <Form.Item name="companyName">
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+                <label style={{ flex: '0 0 100px', marginRight: '8px' }}>企业名称：</label>
+                <Input placeholder="请输入企业名称" style={{ width: '500px' }} />
+              </div>
+            </Form.Item>
+          </Col>
+          <Col span={24}>
+            <Form.Item name="provinceList">
               <div style={{ display: 'flex', alignItems: 'center' }}>
                 <label style={{ flex: '0 0 100px', marginRight: '8px' }}>省份地区：</label>
                 <Cascader
-                  options={optionsAddress}
+                  options={transformedAreaTreeList}
                   placeholder="请选择省份地区"
                   style={{ width: '500px' }}
                   allowClear
@@ -302,46 +265,34 @@ const MemberManagementTable = ({ queryParams, onUpdated, onDetails, onAdd }: Pro
               </div>
             </Form.Item>
           </Col>
-          {/* 企业类型 */}
           <Col span={24}>
-            <Form.Item name="enterTypeList">
+            <Form.Item name="industry">
               <div style={{ display: 'flex', alignItems: 'center' }}>
-                <label style={{ flex: '0 0 100px', marginRight: '8px' }}>企业类型：</label>
-                <Checkbox.Group>
-                  {queryConditions.companyTypeList.map((item, index) => (
-                    <Checkbox key={index} value={item.name} onChange={onChange}>
-                      {item.name}
-                    </Checkbox>
-                  ))}
-                </Checkbox.Group>
+                <label style={{ flex: '0 0 100px', marginRight: '8px' }}>所属行业：</label>
+                <Cascader
+                  options={transformedIndustryList} // 使用转换后的数据
+                  placeholder="请选择所属行业"
+                  style={{ width: '500px' }}
+                  allowClear
+                  multiple
+                  changeOnSelect
+                  showCheckedStrategy="SHOW_CHILD" // 仅展示子节点
+                  onChange={(value, selectedOptions) => {
+                    console.log('选中的值:', value);
+                    console.log('选中的选项:', selectedOptions);
+                  }}
+                />
               </div>
             </Form.Item>
           </Col>
 
-          {/* 联系方式 */}
-          <Col span={24}>
-            <Form.Item label="" name="contactsList">
-              <div style={{ display: 'flex', alignItems: 'center' }}>
-                <label style={{ flex: '0 0 100px', marginRight: '8px' }}>联系方式：</label>
-                <Checkbox.Group>
-                  {queryConditions.contactsList.map((item, index) => (
-                    <Checkbox key={index} value={item.name}>
-                      {item.name}
-                    </Checkbox>
-                  ))}
-                </Checkbox.Group>
-              </div>
-            </Form.Item>
-          </Col>
-
-          {/* 注册资本 */}
           <Col span={24}>
             <Form.Item label="" name="registeredCapitalList">
               <div style={{ display: 'flex', alignItems: 'center' }}>
                 <label style={{ flex: '0 0 100px', marginRight: '8px' }}>注册资本：</label>
                 <Checkbox.Group>
                   {queryConditions.registeredCapitalList.map((item, index) => (
-                    <Checkbox key={index} value={item.name}>
+                    <Checkbox key={index} value={item.code}>
                       {item.name}
                     </Checkbox>
                   ))}
@@ -352,13 +303,42 @@ const MemberManagementTable = ({ queryParams, onUpdated, onDetails, onAdd }: Pro
 
           {/* 成立年限 */}
           <Col span={24}>
-            <Form.Item name="incorporationDateList">
+            <Form.Item name="compCreatTimeList">
               <div style={{ display: 'flex', alignItems: 'center' }}>
                 <label style={{ flex: '0 0 100px', marginRight: '8px' }}>成立年限：</label>
                 <Checkbox.Group></Checkbox.Group>
                 <Checkbox.Group>
                   {queryConditions.incorporationDateList.map((item, index) => (
-                    <Checkbox key={index} value={item.name}>
+                    <Checkbox key={index} value={item.code}>
+                      {item.name}
+                    </Checkbox>
+                  ))}
+                </Checkbox.Group>
+              </div>
+            </Form.Item>
+          </Col>
+          <Col span={24}>
+            <Form.Item name="compStatusList">
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+                <label style={{ flex: '0 0 100px', marginRight: '8px' }}>企业状态：</label>
+                <Checkbox.Group
+                  options={queryConditions.businessStatusList.map((item) => ({
+                    label: item.name,
+                    value: item.code,
+                  }))}
+                  onChange={(checkedValues) => console.log('Checked values:', checkedValues)}
+                />
+              </div>
+            </Form.Item>
+          </Col>
+          {/* 企业类型 */}
+          <Col span={24}>
+            <Form.Item name="companyTypeList">
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+                <label style={{ flex: '0 0 100px', marginRight: '8px' }}>企业类型：</label>
+                <Checkbox.Group>
+                  {queryConditions.organizationList.map((item, index) => (
+                    <Checkbox key={index} value={item.code} >
                       {item.name}
                     </Checkbox>
                   ))}
@@ -368,62 +348,12 @@ const MemberManagementTable = ({ queryParams, onUpdated, onDetails, onAdd }: Pro
           </Col>
 
           {/* 营业范围关键词 */}
-          <Form.Item label="营业范围关键词：">
-            <Row gutter={8}>
-              <Col span={20}>
-                <Form.Item name="keyWord" noStyle>
-                  <Input placeholder="请输入营业范围关键词" />
-                </Form.Item>
-              </Col>
-              <Col span={4}>
-                <Button type="text" onClick={handleAddKeyword}>
-                  添加
-                </Button>
-              </Col>
-            </Row>
-            <div>
-              {dynamicTags1.map((tag) => (
-                <Tag closable key={tag} color="warning" onClose={() => handleCloseTag1(tag)}>
-                  {tag}
-                </Tag>
-              ))}
+          <Form.Item name="business">
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              <label style={{ flex: '0 0 100px', marginRight: '8px' }}>经营范围：</label>
+              <Input placeholder="请输入经营范围" style={{ width: '500px' }} />
             </div>
           </Form.Item>
-
-          {/* 经营产品 */}
-          <Form.Item label="经营产品：">
-            <Row gutter={8}>
-              <Col span={20}>
-                <Form.Item name="relatedProducts" noStyle>
-                  <Cascader
-                    options={optionsAddress}
-                    placeholder="请选择经营产品"
-                    style={{ width: '100%' }}
-                    allowClear
-                    multiple
-                  />
-                </Form.Item>
-              </Col>
-              <Col span={4}>
-                <Button type="text" onClick={handleAddProduct}>
-                  添加
-                </Button>
-              </Col>
-            </Row>
-            <div>
-              {dynamicTags2.map((tag) => (
-                <Tag closable key={tag.join('/')} color="warning" onClose={() => handleCloseTag2(tag)}>
-                  {tag.join('/')}
-                </Tag>
-              ))}
-            </div>
-          </Form.Item>
-
-          {/* 创建时间 */}
-          <Form.Item label="创建时间：" name="rangePicker">
-            <RangePicker style={{ width: '100%' }} />
-          </Form.Item>
-
           {/* 提交与清空 */}
           <Form.Item>
             <Row gutter={8}>
@@ -441,6 +371,35 @@ const MemberManagementTable = ({ queryParams, onUpdated, onDetails, onAdd }: Pro
           </Form.Item>
         </Form>
       </div>
+      <div
+        className="RealTimeListqueryFromTable"
+        style={{ padding: '10px', borderRadius: '4px' }}
+      >
+        <div
+          className="choxSeleBox"
+          style={{ display: 'flex', alignItems: 'center' }}
+        >
+          <div>
+            为您找到相关结果约
+            <span style={{ color: '#0055ff', fontWeight: 'bold' }}>{pagination.totalSize}</span>个
+          </div>
+          <button
+            className="eleExport"
+            onClick={() => getExportIncomeAnalysisOrderList()}
+            style={{
+              backgroundColor: '#007bff',
+              color: '#fff',
+              border: 'none',
+              padding: '6px 12px',
+              borderRadius: '4px',
+              cursor: 'pointer',
+            }}
+          >
+            导出
+          </button>
+        </div>
+      </div>
+
       <div className='RealTimeListqueryFromTable'>
         <Table
           scroll={{ x: '100%' }}
@@ -463,7 +422,7 @@ const MemberManagementTable = ({ queryParams, onUpdated, onDetails, onAdd }: Pro
           }}
         />
       </div>
-    </MemberManagementTableStyle>
+    </MemberManagementTableStyle >
   )
 
 
