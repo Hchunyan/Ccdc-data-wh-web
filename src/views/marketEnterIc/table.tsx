@@ -57,7 +57,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
   const [pagination, setPagination] = useState<Pagination>({ totalSize: 0 });
   const columns: ColumnsType<IQuotationReportItem> = [
     {
-      title: '企业名称', align: 'center', width: 80, fixed: 'left', dataIndex: 'companyName',
+      title: '企业名称', align: 'center', width: 200, fixed: 'left', dataIndex: 'companyName',
       render: (text, record) => (
         <Space size="middle">
           <a onClick={() => onDetailsFun(record)}>{text}</a>
@@ -65,13 +65,13 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
       )
     },
     { title: '曾用名', align: 'center', width: 80, dataIndex: 'oldName', },
-    { title: '英文名', align: 'center', width: 80, dataIndex: 'enName' },
-    { title: '统一社会信用代码', align: 'center', width: 80, ellipsis: true, dataIndex: 'socialId' },
+    { title: '英文名', align: 'center', width: 180, dataIndex: 'enName' },
+    { title: '统一社会信用代码', align: 'center', width: 180, ellipsis: true, dataIndex: 'socialId' },
     {
       title: '企业简介', align: 'center', width: 80, dataIndex: 'companyProfile',
     },
     {
-      title: '经营范围', align: 'center', width: 80, dataIndex: 'business', ellipsis: true,
+      title: '经营范围', align: 'center', width: 180, dataIndex: 'business', ellipsis: true,
     },
     { title: '法定代表人', align: 'center', width: 90, ellipsis: true, dataIndex: 'lawPerson' },
     { title: '联系电话', align: 'center', width: 80, dataIndex: 'tel' },
@@ -91,8 +91,8 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
       key: 'address',
     },
     { title: '营业期限', align: 'center', width: 80, dataIndex: 'operatingTerm' },
-    { title: '企业规模', align: 'center', width: 80, dataIndex: 'companyScale' },
-    { title: '参保人数', align: 'center', width: 80, dataIndex: 'people' },
+    { title: '企业规模', align: 'center', width: 60, dataIndex: 'companyScale' },
+    { title: '参保人数', align: 'center', width: 60, dataIndex: 'people' },
     {
       title: '参保人员所述年报', align: 'center', width: 80, dataIndex: 'peopleYear'
     },
