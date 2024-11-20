@@ -17,6 +17,7 @@ import {
 } from '@ant-design/icons'
 import { log } from 'console';
 const { RangePicker } = DatePicker;
+type LayoutType = Parameters<typeof Form>[0]['layout'];
 interface Props {
   queryParams: ITeammembersReportQuery
   onUpdated?: (e: any) => void
@@ -27,6 +28,7 @@ interface Props {
 const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
   const [form] = Form.useForm();
   const [dynamicTags1, setDynamicTags1] = useState<string[]>([]);
+  const [formLayout, setFormLayout] = useState<LayoutType>('horizontal');
   const [checked, setChecked] = useState(true);
   const [dynamicTags2, setDynamicTags2] = useState<string[][]>([]);
   const [selectAreaTreeList, setselectAreaTreeList] = useState<string[][]>([]);
@@ -45,7 +47,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
   const [queryParams, setQueryParams] = useState({}); // 用于存储查询条件
   const [pageParams, setPageParams] = useState({ pageNumber: 1, pageSize: 10 }); // 用于存储分页信息
   const [compStatusArray, setCompStatusArray] = useState([]); // 存储选中的数组
-
+  const [loading, setLoading] = useState(false);
   const breadcrumb = useSelector((state: RootState) => state.breadcrumbSlice);
   const buttonList = useSelector((state: RootState) => state.buttonListSlice.buttonList);
   const [userSelect, setUserSelect] = useState([]);
@@ -133,7 +135,14 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
     console.log('checked = ', e.target.checked);
     setChecked(e.target.checked);
   };
+  // 提交导出请求
+  const handleExport = () => {
+    // 获取表单的数据
+    const formData = form.getFieldsValue();
 
+    // 将表单数据传递给导出接口
+    getExportIncomeAnalysisOrderList(formData);
+  };
   // 收入分析-导出明细列表
   const getExportIncomeAnalysisOrderList = (paramsQuery) => {
     exportMarketEnter(paramsQuery).then(res => {
@@ -142,6 +151,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
     })
   }
   const getSelectMemberList = () => {
+    setLoading(true);
     try {
       apiSelectQuotaList({ ...paramsQuery, ...pageParams }).then(res => {
         setPagination({ totalSize: res.totalSize })
@@ -149,6 +159,10 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
 
         setTeamManagementList(res.pageData);
       })
+        .finally(() => {
+          // 结束加载状态
+          setLoading(false);
+        });
     } catch (error) {
     }
   }
@@ -164,9 +178,35 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
   };
   const transformedAreaTreeList = transformAreaTree(selectAreaTreeList);
   const handlePageChange = (page, pageSize) => {
-    let pageParams = { pageNumber: page, pageSize: pageSize }
-    setPageParams(pageParams)
-  }
+    // 更新分页参数
+    setLoading(true);
+
+    const updatedPageParams = { pageNumber: page, pageSize };
+    setPageParams(updatedPageParams);
+
+    // 触发查询请求
+    const updatedQueryParams = {
+      ...queryParams,
+      pageNumber: page,
+      pageSize
+    };
+
+    setQueryParams(updatedQueryParams); // 更新查询条件
+    apiSelectQuotaList(updatedQueryParams)
+      .then((res) => {
+        setTeamManagementList(res.pageData); // 更新表格数据
+        setPagination({ totalSize: res.totalSize }); // 更新总条数
+        console.log("分页查询成功，数据：", res.pageData);
+      })
+      .catch((error) => {
+        console.error("分页查询失败：", error);
+      })
+      .finally(() => {
+        // 结束加载状态
+        setLoading(false);
+      });
+  };
+
   const transformIndustryTree = (data) => {
     return data.map(item => ({
       value: item.id,                 // 使用 id 作为 value
@@ -175,28 +215,99 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
     }));
   };
   const onFinish = (values) => {
-    console.log('Form values:', values);  // 打印提交的表单数据
-    // 处理查询逻辑
+    console.log("Form values:", values); // 打印提交的表单数据
+    setLoading(true);
+    const provinceList = [];
+    const cityList = [];
+    const districtList = [];
+
+    if (values.provinceList) {
+      values.provinceList.forEach((selected) => {
+        if (Array.isArray(selected) && selected.length > 0) {
+          const provinceId = selected[0]; // 省份 ID
+          const cityId = selected.length > 1 ? selected[1] : null; // 市 ID
+          const districtId = selected.length > 2 ? selected[2] : null; // 区县 ID
+
+          // 添加到对应数组中
+          if (provinceId && !provinceList.includes(provinceId)) {
+            provinceList.push(provinceId);
+          }
+          if (cityId && !cityList.includes(cityId)) {
+            cityList.push(cityId);
+          }
+          if (districtId && !districtList.includes(districtId)) {
+            districtList.push(districtId);
+          }
+        }
+      });
+    }
+
+    // 初始化一级行业和二级行业列表
+    const industryList = []; // 一级行业
+    const industryCategoryList = []; // 二级行业
+
+    if (values.industry) {
+      values.industry.forEach((selected) => {
+        if (Array.isArray(selected) && selected.length > 0) {
+          // 根据返回结构，最后一个值是二级行业，其父级是一级行业
+          const parentIndustry = selected[0]; // 一级行业 ID
+          const childIndustry = selected[selected.length - 1]; // 最后一个值（二级行业 ID）
+
+          if (parentIndustry === childIndustry) {
+            // 如果父级和子级相同，则是一级行业
+            industryList.push(parentIndustry);
+          } else {
+            // 分别添加一级和二级
+            if (!industryList.includes(parentIndustry)) {
+              industryList.push(parentIndustry);
+            }
+            industryCategoryList.push(childIndustry);
+          }
+        }
+      });
+    }
+
+    // 构造后端需要的查询参数
     const queryData = {
       ...values,
+      provinceList, // 省份列表
+      cityList, // 市列表
+      districtList, // 区县列表
+      industryList, // 一级行业列表
+      industryCategoryList, // 二级行业列表
       pageNumber: 1, // 查询时从第一页开始
       pageSize: pageParams.pageSize, // 保持当前每页条数
     };
+
+    // 更新分页状态
     setPageParams({ pageNumber: 1, pageSize: pageParams.pageSize });
-    setQueryParams(queryData); // 更新查询条件
+
+    // 更新查询条件
+    setQueryParams(queryData);
+
     console.log("查询参数：", queryData);
 
     // 发起查询请求
     apiSelectQuotaList(queryData)
       .then((res) => {
-        setTeamManagementList(res.pageData); // 更新表格数据
-        setPagination({ totalSize: res.totalSize }); // 更新总条数
-        console.log("查询成功，数据：", res.pageData);
+        if (res && res.pageData) {
+          setTeamManagementList(res.pageData); // 更新表格数据
+          setPagination({ totalSize: res.totalSize }); // 更新总条数
+          console.log("查询成功，数据：", res.pageData);
+        } else {
+          console.warn("查询返回结果为空或格式不正确");
+        }
       })
       .catch((error) => {
         console.error("查询失败：", error);
+      })
+      .finally(() => {
+        // 结束加载状态
+        setLoading(false);
       });
   };
+
+
   const handleCompStatusChange = (checkedValues) => {
     setCompStatusArray(checkedValues); // 更新状态为数组
     console.log('当前选中值数组:', checkedValues);
@@ -228,10 +339,18 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
     getSelectMemberList();
     apiselectAreaTreeList();
   }, [])
+  const formItemLayout =
+    formLayout === 'horizontal'
+      ? {
+        labelCol: { span: 4 },
+        wrapperCol: { span: 14 },
+      }
+      : null;
   return (
     <MemberManagementTableStyle>
       <div className="RealTimeListqueryFrom">
         <Form form={form} onFinish={onFinish}
+          loading={loading} // 绑定 loading 状态
           initialValues={{
             compStatusList: [],
             "cityList": [],
@@ -241,118 +360,93 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
             "districtList": [],
             "industryCategoryList": [],
             "industryList": [],// 默认值为空数组
-          }} layout="vertical" autoComplete="off">
+          }} initialValues={{ layout: formLayout }} autoComplete="off">
           {/* 省份地区 */}
           <Col span={24}>
-            <Form.Item name="companyName">
-              <div style={{ display: 'flex', alignItems: 'center' }}>
-                <label style={{ flex: '0 0 100px', marginRight: '8px' }}>企业名称：</label>
-                <Input placeholder="请输入企业名称" style={{ width: '500px' }} />
-              </div>
+            <Form.Item name="companyName" label="企业名称：">
+              <Input placeholder="请输入企业名称" style={{ width: '500px' }} />
             </Form.Item>
           </Col>
           <Col span={24}>
-            <Form.Item name="provinceList">
-              <div style={{ display: 'flex', alignItems: 'center' }}>
-                <label style={{ flex: '0 0 100px', marginRight: '8px' }}>省份地区：</label>
-                <Cascader
-                  options={transformedAreaTreeList}
-                  placeholder="请选择省份地区"
-                  style={{ width: '500px' }}
-                  allowClear
-                  multiple
-                />
-              </div>
+            <Form.Item name="provinceList" label="省份地区：">
+              <Cascader
+                options={transformedAreaTreeList}
+                placeholder="请选择省份地区"
+                style={{ width: '500px' }}
+                allowClear
+                multiple
+              />
             </Form.Item>
           </Col>
           <Col span={24}>
-            <Form.Item name="industry">
-              <div style={{ display: 'flex', alignItems: 'center' }}>
-                <label style={{ flex: '0 0 100px', marginRight: '8px' }}>所属行业：</label>
-                <Cascader
-                  options={transformedIndustryList} // 使用转换后的数据
-                  placeholder="请选择所属行业"
-                  style={{ width: '500px' }}
-                  allowClear
-                  multiple
-                  changeOnSelect
-                  showCheckedStrategy="SHOW_CHILD" // 仅展示子节点
-                  onChange={(value, selectedOptions) => {
-                    console.log('选中的值:', value);
-                    console.log('选中的选项:', selectedOptions);
-                  }}
-                />
-              </div>
+            <Form.Item name="industry" label="所属行业：">
+              <Cascader
+                options={transformedIndustryList} // 使用转换后的数据
+                placeholder="请选择所属行业"
+                style={{ width: '500px' }}
+                allowClear
+                multiple
+                changeOnSelect
+                showCheckedStrategy="SHOW_CHILD" // 仅展示子节点
+                onChange={(value, selectedOptions) => {
+                  console.log('选中的值:', value);
+                  console.log('选中的选项:', selectedOptions);
+                }}
+              />
             </Form.Item>
           </Col>
 
           <Col span={24}>
-            <Form.Item label="" name="registeredCapitalList">
-              <div style={{ display: 'flex', alignItems: 'center' }}>
-                <label style={{ flex: '0 0 100px', marginRight: '8px' }}>注册资本：</label>
-                <Checkbox.Group>
-                  {queryConditions.registeredCapitalList.map((item, index) => (
-                    <Checkbox key={index} value={item.code}>
-                      {item.name}
-                    </Checkbox>
-                  ))}
-                </Checkbox.Group>
-              </div>
+            <Form.Item name="registeredCapitalList" label="注册资本"  >
+              <Checkbox.Group>
+                {queryConditions.registeredCapitalList.map((item, index) => (
+                  <Checkbox key={index} value={item.code}>
+                    {item.name}
+                  </Checkbox>
+                ))}
+              </Checkbox.Group>
             </Form.Item>
           </Col>
 
           {/* 成立年限 */}
           <Col span={24}>
-            <Form.Item name="compCreatTimeList">
-              <div style={{ display: 'flex', alignItems: 'center' }}>
-                <label style={{ flex: '0 0 100px', marginRight: '8px' }}>成立年限：</label>
-                <Checkbox.Group></Checkbox.Group>
-                <Checkbox.Group>
-                  {queryConditions.incorporationDateList.map((item, index) => (
-                    <Checkbox key={index} value={item.code}>
-                      {item.name}
-                    </Checkbox>
-                  ))}
-                </Checkbox.Group>
-              </div>
+            <Form.Item name="compCreatTimeList" label="成立年限：">
+              <Checkbox.Group>
+                {queryConditions.incorporationDateList.map((item, index) => (
+                  <Checkbox key={index} value={item.code}>
+                    {item.name}
+                  </Checkbox>
+                ))}
+              </Checkbox.Group>
             </Form.Item>
           </Col>
           <Col span={24}>
-            <Form.Item name="compStatusList">
-              <div style={{ display: 'flex', alignItems: 'center' }}>
-                <label style={{ flex: '0 0 100px', marginRight: '8px' }}>企业状态：</label>
-                <Checkbox.Group
-                  options={queryConditions.businessStatusList.map((item) => ({
-                    label: item.name,
-                    value: item.code,
-                  }))}
-                  onChange={(checkedValues) => console.log('Checked values:', checkedValues)}
-                />
-              </div>
+            <Form.Item name="compStatusList" label="企业状态：">
+              <Checkbox.Group
+                options={queryConditions.businessStatusList.map((item) => ({
+                  label: item.name,
+                  value: item.code,
+                }))}
+                onChange={(checkedValues) => console.log('Checked values:', checkedValues)}
+              />
             </Form.Item>
           </Col>
           {/* 企业类型 */}
           <Col span={24}>
-            <Form.Item name="companyTypeList">
-              <div style={{ display: 'flex', alignItems: 'center' }}>
-                <label style={{ flex: '0 0 100px', marginRight: '8px' }}>企业类型：</label>
-                <Checkbox.Group>
-                  {queryConditions.organizationList.map((item, index) => (
-                    <Checkbox key={index} value={item.code} >
-                      {item.name}
-                    </Checkbox>
-                  ))}
-                </Checkbox.Group>
-              </div>
+            <Form.Item name="companyTypeList" label="企业类型：">
+              <Checkbox.Group>
+                {queryConditions.organizationList.map((item, index) => (
+                  <Checkbox key={index} value={item.code} >
+                    {item.name}
+                  </Checkbox>
+                ))}
+              </Checkbox.Group>
             </Form.Item>
           </Col>
 
           {/* 营业范围关键词 */}
-          <Form.Item name="business">
-            <div style={{ display: 'flex', alignItems: 'center' }}>
-              <label style={{ flex: '0 0 100px', marginRight: '8px' }}>经营范围：</label>
-              <Input placeholder="请输入经营范围" style={{ width: '500px' }} />
-            </div>
+          <Form.Item name="business" label='经营范围：'>
+            <Input placeholder="请输入经营范围" style={{ width: '500px' }} />
           </Form.Item>
           {/* 提交与清空 */}
           <Form.Item>
@@ -385,7 +479,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
           </div>
           <button
             className="eleExport"
-            onClick={() => getExportIncomeAnalysisOrderList()}
+            onClick={handleExport}  //
             style={{
               backgroundColor: '#007bff',
               color: '#fff',
@@ -405,6 +499,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
           scroll={{ x: '100%' }}
           bordered
           columns={columns}
+          loading={loading} // 绑定 loading 状态
           dataSource={teamManagementList}
           rowKey={record => record.id}
           className="mt-10"
