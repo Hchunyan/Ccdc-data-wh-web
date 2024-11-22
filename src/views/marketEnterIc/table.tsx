@@ -171,7 +171,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
   }
   const transformAreaTree = (data) => {
     return data.map(item => ({
-      value: item.areaId,
+      value: item.areaName,
       label: item.areaName,
       children: item.childList ? transformAreaTree(item.childList) : []
     }));
@@ -209,7 +209,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
 
   const transformIndustryTree = (data) => {
     return data.map(item => ({
-      value: item.id,                 // 使用 id 作为 value
+      value: item.industryName,                 // 使用 id 作为 value
       label: item.industryName,       // 使用 industryName 作为 label
       children: item.childList ? transformIndustryTree(item.childList) : [] // 递归处理子节点
     }));
