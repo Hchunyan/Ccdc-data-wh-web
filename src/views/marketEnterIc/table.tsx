@@ -450,9 +450,10 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
           <Form.Item>
             <Row gutter={8}>
               <Col>
-                <Button type="primary" htmlType="submit">
+
+                {buttonList.includes('/selectMarketEnterList') ? <Button type="primary" htmlType="submit">
                   查询
-                </Button>
+                </Button> : ''}
               </Col>
               <Col>
                 <Button htmlType="button" onClick={onReset}>
@@ -475,7 +476,8 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
             为您找到相关结果约
             <span style={{ color: '#0055ff', fontWeight: 'bold' }}>{pagination.totalSize}</span>个
           </div>
-          <button
+
+          {buttonList.includes('/exportMarketEnter') ? <button
             className="eleExport"
             onClick={handleExport}  //
             style={{
@@ -489,7 +491,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
             }}
           >
             导出
-          </button>
+          </button> : ''}
         </div>
       </div>
 
