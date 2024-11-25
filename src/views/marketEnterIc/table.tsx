@@ -65,7 +65,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
       )
     },
     { title: '曾用名', align: 'center', width: 80, dataIndex: 'oldName', },
-    { title: '英文名', align: 'center', width: 180, dataIndex: 'enName' },
+    { title: '英文名', align: 'center', width: 180, ellipsis: true, dataIndex: 'enName' },
     { title: '统一社会信用代码', align: 'center', width: 180, ellipsis: true, dataIndex: 'socialId' },
     {
       title: '企业简介', align: 'center', width: 80, dataIndex: 'companyProfile',
@@ -74,23 +74,23 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
       title: '经营范围', align: 'center', width: 180, dataIndex: 'business', ellipsis: true,
     },
     { title: '法定代表人', align: 'center', width: 90, ellipsis: true, dataIndex: 'lawPerson' },
-    { title: '联系电话', align: 'center', width: 80, dataIndex: 'tel' },
+    { title: '联系电话', align: 'center', width: 180, dataIndex: 'tel' },
     {
-      title: '更多联系方式', align: 'center', width: 80, dataIndex: 'moreTel',
+      title: '更多联系方式', align: 'center', width: 80, ellipsis: true, dataIndex: 'moreTel',
     },
     {
       title: '邮箱', align: 'center', width: 80, dataIndex: 'email',
     },
     { title: '登记状态', align: 'center', width: 80, dataIndex: 'compStatus' },
-    { title: '成立日期', align: 'center', width: 80, dataIndex: 'conpCreatTime' },
-    { title: '注册资本', align: 'center', width: 80, dataIndex: 'registeredCapital' },
+    { title: '成立日期', align: 'center', width: 100, dataIndex: 'conpCreatTime' },
+    { title: '注册资本', align: 'center', width: 80, ellipsis: true, dataIndex: 'registeredCapital' },
     { title: '所属省市区', align: 'center', width: 80, dataIndex: 'province' },
     {
       title: '企业注册地址',
       align: 'center',
       key: 'address',
     },
-    { title: '营业期限', align: 'center', width: 80, dataIndex: 'operatingTerm' },
+    { title: '营业期限', align: 'center', width: 80, ellipsis: true, dataIndex: 'operatingTerm' },
     { title: '企业规模', align: 'center', width: 60, dataIndex: 'companyScale' },
     { title: '参保人数', align: 'center', width: 60, dataIndex: 'people' },
     {
