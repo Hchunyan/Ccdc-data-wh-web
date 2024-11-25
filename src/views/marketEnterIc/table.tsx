@@ -58,11 +58,6 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
   const columns: ColumnsType<IQuotationReportItem> = [
     {
       title: '企业名称', align: 'center', width: 200, fixed: 'left', dataIndex: 'companyName',
-      render: (text, record) => (
-        <Space size="middle">
-          <a onClick={() => onDetailsFun(record)}>{text}</a>
-        </Space>
-      )
     },
     { title: '曾用名', align: 'center', width: 80, dataIndex: 'oldName', },
     { title: '英文名', align: 'center', width: 180, ellipsis: true, dataIndex: 'enName' },
@@ -434,15 +429,18 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
           {/* 企业类型 */}
           <Col span={24}>
             <Form.Item name="companyTypeList" label="企业类型：">
-              <Checkbox.Group>
+              <Row gutter={[16, 16]}> {/* 添加间距 */}
                 {queryConditions.organizationList.map((item, index) => (
-                  <Checkbox key={index} value={item.code} >
-                    {item.name}
-                  </Checkbox>
+                  <Col key={index} > {/* 每列占4格，适配24列栅格 */}
+                    <Checkbox value={item.code}>
+                      {item.name}
+                    </Checkbox>
+                  </Col>
                 ))}
-              </Checkbox.Group>
+              </Row>
             </Form.Item>
           </Col>
+
 
           {/* 营业范围关键词 */}
           <Form.Item name="business" label='经营范围：'>
@@ -487,6 +485,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
               padding: '6px 12px',
               borderRadius: '4px',
               cursor: 'pointer',
+              marginLeft: '10px'
             }}
           >
             导出
