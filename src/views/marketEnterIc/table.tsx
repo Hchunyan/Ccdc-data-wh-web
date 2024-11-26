@@ -334,6 +334,14 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
     getSelectMemberList();
     apiselectAreaTreeList();
   }, [])
+  const customHeader = {
+    head: {
+      style: {
+        height: '100px',  // 设置表头高度为 100px
+        lineHeight: '100px', // 垂直居中
+      },
+    },
+  };
   const formItemLayout =
     formLayout === 'horizontal'
       ? {
@@ -429,15 +437,13 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
           {/* 企业类型 */}
           <Col span={24}>
             <Form.Item name="companyTypeList" label="企业类型：">
-              <Row gutter={[16, 16]}> {/* 添加间距 */}
-                {queryConditions.organizationList.map((item, index) => (
-                  <Col key={index} > {/* 每列占4格，适配24列栅格 */}
-                    <Checkbox value={item.code}>
-                      {item.name}
-                    </Checkbox>
-                  </Col>
-                ))}
-              </Row>
+              <Checkbox.Group
+                options={queryConditions.organizationList.map((item) => ({
+                  label: item.name,
+                  value: item.code,
+                }))}
+                onChange={(checkedValues) => console.log('Checked values:', checkedValues)}
+              />
             </Form.Item>
           </Col>
 
@@ -503,7 +509,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
           loading={loading} // 绑定 loading 状态
           dataSource={teamManagementList}
           rowKey={record => record.id}
-          className="mt-10"
+          className="custom-table mt-10"
           // pagination={false}
           pagination={{
             total: pagination.totalSize,

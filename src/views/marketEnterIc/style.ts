@@ -39,6 +39,26 @@ export const MemberManagementTableStyle = styled.div`
     padding: 20px;
     background: #fff;
   }
+    /* 表头样式 */
+.custom-table .ant-table-thead > tr > th {
+  height: 5px; /* 设置表头高度 */
+  line-height: 10px; /* 确保文字垂直居中 */
+  text-align: center; /* 可选：文字居中 */
+}
+
+/* 防止文字溢出，显示省略号 */
+.custom-table .ant-table-thead > tr > th .ant-table-column-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 表格内容的可选样式（可根据需求调整） */
+.custom-table .ant-table-tbody > tr > td {
+  text-align: center; /* 单元格文字居中 */
+  padding: 16px; /* 内容内边距 */
+}
+
   .RealTimeListqueryFrom{
       background: #fff;
       padding: 0 0px 10px 20px;
