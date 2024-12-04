@@ -57,6 +57,8 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
   const [isShow, setIsShow] = useState<boolean>(false);
   const [teamManagementList, setTeamManagementList] = useState([] as any);
   const [pagination, setPagination] = useState<Pagination>({ totalSize: 0 });
+  const [selectedConditions, setSelectedConditions] = useState([]);
+
   const columns: ColumnsType<IQuotationReportItem> = [
     {
       title: '号码', align: 'center', width: 200, fixed: 'left', dataIndex: 'phoneNum',
@@ -240,6 +242,16 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
         setLoading(false);
       });
   };
+  const updateSelectedConditions = (type, values) => {
+    const newConditions = values.map((value) => `${type}-${value}`);
+    setSelectedConditions((prev) =>
+      [...prev.filter((cond) => !cond.startsWith(`${type}-`)), ...newConditions]
+    );
+  };
+
+  const addSelectedCondition = (type, value) => {
+    setSelectedConditions((prev) => [...prev, `${type}-${value}`]);
+  };
 
   const onReset = () => {
     form.resetFields(); // 重置表单
@@ -260,7 +272,11 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
         console.error("重置后数据加载失败：", error);
       });
   };
-
+  const removeSelectedCondition = (index) => {
+    setSelectedConditions((prev) =>
+      prev.filter((_, i) => i !== index)
+    );
+  };
   useEffect(() => {
     getEnterQueryCondition();
     getSelectMemberList();
@@ -277,24 +293,15 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
       <div className="RealTimeListqueryFrom">
         <Form form={form} onFinish={onFinish}
           loading={loading} // 绑定 loading 状态
-          initialValues={{
-            compStatusList: [],
-            "cityList": [],
-            "compCreatTimeList": [],
-            "companyName": "",
-            "companyTypeList": [],
-            "districtList": [],
-            "industryCategoryList": [],
-            "industryList": [],// 默认值为空数组
-          }} initialValues={{ layout: formLayout }} autoComplete="off">
+          initialValues={{ layout: formLayout }} autoComplete="off">
           <Col span={24}>
             <Form.Item name="labelList" label="标签：">
               <Checkbox.Group
                 options={options.map((item) => ({
                   label: item.name,
-                  value: item.code,
+                  value: item.name,
                 }))}
-                onChange={(checkedValues) => console.log('Checked values:', checkedValues)}
+                onChange={(checkedValues) => updateSelectedConditions("标签", checkedValues)}
               />
             </Form.Item>
           </Col>
@@ -311,6 +318,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                   onClick={() => {
                     const input = document.getElementById('numberInput');
                     handleAddTag(input.value, (newVal) => (input.value = newVal));
+                    addSelectedCondition("号码", input.value);
                   }}
                 >
                   添加为查询条件
@@ -331,7 +339,23 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
           </Col>
 
           {/* 营业范围关键词 */}
-
+          {/* 已选条件展示 */}
+          <Col span={24}>
+            <Form.Item label="已选条件：">
+              <div>
+                {selectedConditions.map((condition, index) => (
+                  <Tag
+                    key={index}
+                    closable
+                    onClose={() => removeSelectedCondition(index)}
+                    color="blue"
+                  >
+                    {condition}
+                  </Tag>
+                ))}
+              </div>
+            </Form.Item>
+          </Col>
           {/* 提交与清空 */}
           <Form.Item>
             <Row gutter={8}>

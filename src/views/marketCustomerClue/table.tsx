@@ -345,6 +345,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
   const [businessScopeList, setBusinessKeywords] = useState([]);
   const [mainProductsList, setRelatedProducts] = useState([]);
   const [shieldWordList, setBlockedWords] = useState([]);
+  const [selectedConditions, setSelectedConditions] = useState([]);
 
   const onReset = () => {
     form.resetFields(); // 重置表单
@@ -353,7 +354,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
     setDynamicTags1([]); // 如果有动态标签，清空
     setDynamicTags2([]); // 如果有动态标签，清空
     console.log("表单已重置");
-
+    setSelectedConditions([]);
     // 重新获取初始数据
     selectMarketClueList({ pageNumber: 1, pageSize: 10 })
       .then((res) => {
@@ -364,6 +365,15 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
       .catch((error) => {
         console.error("重置后数据加载失败：", error);
       });
+  };
+  const updateSelectedConditions = (type, values) => {
+    const newConditions = values.map((value) => `${type}-${value}`);
+    setSelectedConditions((prev) =>
+      [...prev.filter((cond) => !cond.startsWith(`${type}-`)), ...newConditions]
+    );
+  };
+  const removeSelectedCondition = (index) => {
+    setSelectedConditions((prev) => prev.filter((_, i) => i !== index));
   };
 
   const transformedIndustryList = transformIndustryTree(queryConditions.inquiryTreeList);
@@ -411,6 +421,9 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                 style={{ width: '500px' }}
                 allowClear
                 multiple
+                onChange={(value, selectedOptions) =>
+                  updateSelectedConditions("省份地区", selectedOptions.map((opt) => opt.label))
+                }
               />
             </Form.Item>
           </Col>
@@ -425,15 +438,18 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                 changeOnSelect
                 showCheckedStrategy="SHOW_CHILD" // 仅展示子节点
                 onChange={(value, selectedOptions) => {
-                  console.log('选中的值:', value);
-                  console.log('选中的选项:', selectedOptions);
+                  updateSelectedConditions("所属行业", selectedOptions.map((opt) => opt.label))
                 }}
               />
             </Form.Item>
           </Col>
           <Col span={24}>
             <Form.Item name="contactList" label="联系方式"  >
-              <Checkbox.Group>
+              <Checkbox.Group onChange={(checkedValues) =>
+                updateSelectedConditions("联系方式", checkedValues.map((code) =>
+                  queryConditions.contactList.find((item) => item.code === code).name
+                ))
+              }>
                 {queryConditions.contactList.map((item, index) => (
                   <Checkbox key={index} value={item.code}>
                     {item.name}
@@ -444,7 +460,11 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
           </Col>
           <Col span={24}>
             <Form.Item name="registeredCapitalList" label="注册资本"  >
-              <Checkbox.Group>
+              <Checkbox.Group onChange={(checkedValues) =>
+                updateSelectedConditions("注册资本", checkedValues.map((code) =>
+                  queryConditions.registeredCapitalList.find((item) => item.code === code).name
+                ))
+              }>
                 {queryConditions.registeredCapitalList.map((item, index) => (
                   <Checkbox key={index} value={item.code}>
                     {item.name}
@@ -454,10 +474,19 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
             </Form.Item>
           </Col>
 
-          {/* 成立年限 */}
+
           <Col span={24}>
             <Form.Item name="compCreatTimeList" label="成立年限：">
-              <Checkbox.Group>
+              <Checkbox.Group
+                onChange={(checkedValues) => {
+                  updateSelectedConditions(
+                    "成立年限",
+                    checkedValues.map((code) =>
+                      queryConditions.incorporationDateList.find((item) => item.code === code)?.name
+                    )
+                  );
+                }}
+              >
                 {queryConditions.incorporationDateList.map((item, index) => (
                   <Checkbox key={index} value={item.code}>
                     {item.name}
@@ -466,6 +495,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
               </Checkbox.Group>
             </Form.Item>
           </Col>
+
           <Col span={24}>
             <Form.Item name="compStatusList" label="企业状态：">
               <Checkbox.Group
@@ -473,11 +503,18 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                   label: item.name,
                   value: item.code,
                 }))}
-                onChange={(checkedValues) => console.log('Checked values:', checkedValues)}
+                onChange={(checkedValues) => {
+                  updateSelectedConditions(
+                    "企业状态",
+                    checkedValues.map((code) =>
+                      queryConditions.businessStatusList.find((item) => item.code === code)?.name
+                    )
+                  );
+                }}
               />
             </Form.Item>
           </Col>
-          {/* 企业类型 */}
+
           <Col span={24}>
             <Form.Item name="companyTypeList" label="企业类型：">
               <Checkbox.Group
@@ -485,7 +522,14 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                   label: item.name,
                   value: item.code,
                 }))}
-                onChange={(checkedValues) => console.log('Checked values:', checkedValues)}
+                onChange={(checkedValues) => {
+                  updateSelectedConditions(
+                    "企业类型",
+                    checkedValues.map((code) =>
+                      queryConditions.organizationList.find((item) => item.code === code)?.name
+                    )
+                  );
+                }}
               />
             </Form.Item>
           </Col>
@@ -497,11 +541,17 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                 style={{ width: '400px' }}
                 value={inputValues.business}
                 onChange={(e) => handleInputChange(e, 'business')}
-                onPressEnter={() => addTag('business', inputValues.business, setBusinessKeywords)}
+                onPressEnter={() => {
+                  addTag('business', inputValues.business, setBusinessKeywords);
+                  updateSelectedConditions("营业范围关键词", [...businessScopeList, inputValues.business]);
+                }}
               />
               <Button
                 type="primary"
-                onClick={() => addTag('business', inputValues.business, setBusinessKeywords)}
+                onClick={() => {
+                  addTag('business', inputValues.business, setBusinessKeywords);
+                  updateSelectedConditions("营业范围关键词", [...businessScopeList, inputValues.business]);
+                }}
               >
                 添加查询条件
               </Button>
@@ -511,7 +561,13 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                 <Tag
                   key={keyword}
                   closable
-                  onClose={() => removeTag(keyword, setBusinessKeywords)}
+                  onClose={() => {
+                    removeTag(keyword, setBusinessKeywords);
+                    updateSelectedConditions(
+                      "营业范围关键词",
+                      businessScopeList.filter((item) => item !== keyword)
+                    );
+                  }}
                 >
                   {keyword}
                 </Tag>
@@ -519,7 +575,6 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
             </div>
           </Form.Item>
 
-          {/* 相关产品 */}
           <Form.Item label="相关产品：">
             <Input.Group compact>
               <Input
@@ -527,11 +582,17 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                 style={{ width: '400px' }}
                 value={inputValues.products}
                 onChange={(e) => handleInputChange(e, 'products')}
-                onPressEnter={() => addTag('products', inputValues.products, setRelatedProducts)}
+                onPressEnter={() => {
+                  addTag('products', inputValues.products, setRelatedProducts);
+                  updateSelectedConditions("相关产品", [...mainProductsList, inputValues.products]);
+                }}
               />
               <Button
                 type="primary"
-                onClick={() => addTag('products', inputValues.products, setRelatedProducts)}
+                onClick={() => {
+                  addTag('products', inputValues.products, setRelatedProducts);
+                  updateSelectedConditions("相关产品", [...mainProductsList, inputValues.products]);
+                }}
               >
                 添加查询条件
               </Button>
@@ -541,7 +602,13 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                 <Tag
                   key={product}
                   closable
-                  onClose={() => removeTag(product, setRelatedProducts)}
+                  onClose={() => {
+                    removeTag(product, setRelatedProducts);
+                    updateSelectedConditions(
+                      "相关产品",
+                      mainProductsList.filter((item) => item !== product)
+                    );
+                  }}
                 >
                   {product}
                 </Tag>
@@ -549,7 +616,6 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
             </div>
           </Form.Item>
 
-          {/* 屏蔽词 */}
           <Form.Item label="屏蔽词：">
             <Input.Group compact>
               <Input
@@ -557,11 +623,17 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                 style={{ width: '400px' }}
                 value={inputValues.blocked}
                 onChange={(e) => handleInputChange(e, 'blocked')}
-                onPressEnter={() => addTag('blocked', inputValues.blocked, setBlockedWords)}
+                onPressEnter={() => {
+                  addTag('blocked', inputValues.blocked, setBlockedWords);
+                  updateSelectedConditions("屏蔽词", [...shieldWordList, inputValues.blocked]);
+                }}
               />
               <Button
                 type="primary"
-                onClick={() => addTag('blocked', inputValues.blocked, setBlockedWords)}
+                onClick={() => {
+                  addTag('blocked', inputValues.blocked, setBlockedWords);
+                  updateSelectedConditions("屏蔽词", [...shieldWordList, inputValues.blocked]);
+                }}
               >
                 添加查询条件
               </Button>
@@ -571,13 +643,36 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                 <Tag
                   key={word}
                   closable
-                  onClose={() => removeTag(word, setBlockedWords)}
+                  onClose={() => {
+                    removeTag(word, setBlockedWords);
+                    updateSelectedConditions(
+                      "屏蔽词",
+                      shieldWordList.filter((item) => item !== word)
+                    );
+                  }}
                 >
                   {word}
                 </Tag>
               ))}
             </div>
           </Form.Item>
+
+          <Col span={24}>
+            <Form.Item label="已选条件：">
+              <div>
+                {selectedConditions.map((condition, index) => (
+                  <Tag
+                    key={index}
+                    closable
+                    onClose={() => removeSelectedCondition(index)}
+                    color="blue"
+                  >
+                    {condition}
+                  </Tag>
+                ))}
+              </div>
+            </Form.Item>
+          </Col>
           {/* 提交与清空 */}
           <Form.Item>
             <Row gutter={8}>
