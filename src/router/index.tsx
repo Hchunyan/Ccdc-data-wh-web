@@ -14,7 +14,8 @@ const Industry = lazy(() => import('../views/industrialChain/industry')) // 产�
 const DetailsProduct = lazy(() => import('../views/industrialChain/stream/detailsProduct'))// 详情页
 const IndustryChainGraph = lazy(() => import('../views/industrialChain/industryChainGraph/index'))// 产业链图谱
 const MarketEnterIcIndex = lazy(() => import('../views/marketEnterIc/index'))
-
+const MarketCustomerClueIndex = lazy(() => import('../views/marketCustomerClue/index'))
+const PsNumberPoolIndex = lazy(() => import('../views/psNumberPool/index'))
 const routerList: PartialRouteObject[] = [
   {
     path: '',
@@ -63,6 +64,14 @@ const routerList: PartialRouteObject[] = [
       {
         path: '/marketEnterIc',
         element: <MarketEnterIcIndex />
+      },
+      {
+        path: '/marketCustomerClue',
+        element: <MarketCustomerClueIndex />
+      },
+      {
+        path: '/psNumberPool',
+        element: <PsNumberPoolIndex />
       },
 
     ]

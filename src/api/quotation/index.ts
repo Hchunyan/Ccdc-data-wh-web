@@ -5,6 +5,27 @@ import { apiPost } from 'utils'
 // import { IAddReportFromRequest, IDownloadUrl, IRepConfigDetailItem, IReportDetailsRequest, IReportFormAttaListRespones, IReportFormDetailsRespones, IReportFormLogListRespones, IReportItem, IReportQuery, PaginationResponse } from 'model'
 import { XhhyBaseData } from 'Xhhy-common/common'
 /**
+*  号码池-列表
+* @param params
+*/
+export const selectNumberPoolList = async (params: XhhyBaseData) => {
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/selectNumberPoolList`, params)
+}
+/**
+*  号码池-导出号码池
+* @param params
+*/
+export const exportNumberPool = async (params: XhhyBaseData) => {
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/exportNumberPool`, params)
+}
+/**
+*  号码池-标签集合
+* @param params
+*/
+export const selectNumberPoolCodeList = async (params: XhhyBaseData) => {
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/selectNumberPoolCodeList`, params)
+}
+/**
 *  企业照面及工商信息
 * @param params
 */
@@ -17,6 +38,27 @@ export const apiSelectQuotaList = async (params: XhhyBaseData) => {
 */
 export const selectEnterCondition = async (params: XhhyBaseData) => {
   return await apiPost<XhhyBaseData, any>(`/datawhapi/selectEnterCondition`, params)
+}
+/**
+* 企业营销数据-企业线索池-拉取
+* @param params
+*/
+export const selectMarketClueList = async (params: XhhyBaseData) => {
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/selectMarketClueList`, params)
+}
+/**
+* 企业营销数据-企业线索池-查询条件
+* @param params
+*/
+export const selectEnterPoolCondition = async (params: XhhyBaseData) => {
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/selectEnterPoolCondition`, params)
+}
+/**
+* 企业营销数据-企业线索池-导出
+* @param params
+*/
+export const exportMarketClue = async (params: XhhyBaseData) => {
+  return await apiPost<XhhyBaseData, any>(`/datawhapi/exportMarketClue`, params)
 }
 /**
 * 询单管理-报价单管理-取消报价单
