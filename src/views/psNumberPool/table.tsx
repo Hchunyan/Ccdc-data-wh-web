@@ -416,7 +416,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
               </Input.Group>
 
               {/* 显示添加的号码标签 */}
-              <div style={{ marginTop: '16px' }}>
+              <div style={{ marginTop: '6px' }}>
                 {tags.map(tag => (
                   <Tag
                     key={tag}
