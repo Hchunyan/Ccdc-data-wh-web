@@ -58,7 +58,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
   const [teamManagementList, setTeamManagementList] = useState([] as any);
   const [pagination, setPagination] = useState<Pagination>({ totalSize: 0 });
   const [selectedConditions, setSelectedConditions] = useState([]);
-
+  const [inputValue, setInputValue] = useState(''); // 新增：控制输入框的值
   const columns: ColumnsType<IQuotationReportItem> = [
     {
       title: '号码', align: 'center', width: 200, fixed: 'left', dataIndex: 'phoneNum',
@@ -91,25 +91,6 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
     } catch (error) {
     }
 
-  };
-  const handleAddTag = (value, setInputValue) => {
-    if (!value) {
-      message.error('请输入号码');
-      return;
-    }
-    if (/^\d{11}$/.test(value)) {
-      if (!tags.includes(value)) {
-        setTags([...tags, value]);
-        setInputValue(''); // 清空输入框
-      } else {
-        message.warning('号码已存在');
-      }
-    } else {
-      message.error('请输入有效的11位号码');
-    }
-  };
-  const handleRemoveTag = (removedTag) => {
-    setTags(tags.filter(tag => tag !== removedTag));
   };
   // 模拟搜索
   const handleSearch = (value) => {
@@ -197,6 +178,8 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
         console.log("分页查询成功，数据：", res.pageData);
       })
       .catch((error) => {
+        setTeamManagementList([])
+        setPagination({ totalSize: 0 });
         console.error("分页查询失败：", error);
       })
       .finally(() => {
@@ -250,7 +233,9 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
   };
 
   const addSelectedCondition = (type, value) => {
-    setSelectedConditions((prev) => [...prev, `${type}-${value}`]);
+    if (value) {  // 确保 value 不为空
+      setSelectedConditions((prev) => [...prev, `${type}-${value}`]);
+    }
   };
 
   const onReset = () => {
@@ -272,11 +257,40 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
         console.error("重置后数据加载失败：", error);
       });
   };
-  const removeSelectedCondition = (index) => {
-    setSelectedConditions((prev) =>
-      prev.filter((_, i) => i !== index)
-    );
+  // 添加号码到标签列表和已选条件
+  const handleAddTag = (value) => {
+    if (!value) {
+      message.error('请输入号码');
+      return;
+    }
+
+    if (/^\d{11}$/.test(value)) {
+      if (!tags.includes(value)) {
+        setTags((prevTags) => [...prevTags, value]); // 更新标签
+        setSelectedConditions((prev) => [...prev, `号码-${value}`]); // 同步更新已选条件
+        setInputValue(''); // 清空输入框
+      } else {
+        message.warning('号码已存在');
+      }
+    } else {
+      message.error('请输入有效的11位号码'); // 输入格式错误提示
+    }
   };
+
+  // 移除标签和已选条件
+  const handleRemoveTag = (removedTag) => {
+    setTags((prevTags) => prevTags.filter(tag => tag !== removedTag));
+    setSelectedConditions((prev) => prev.filter((cond) => !cond.endsWith(`-${removedTag}`))); // 同步移除已选条件
+  };
+
+  // 移除已选条件
+  const removeSelectedCondition = (index) => {
+    const removedCondition = selectedConditions[index];
+    const valueToRemove = removedCondition.split('-')[1]; // 提取值
+    setSelectedConditions((prev) => prev.filter((_, i) => i !== index));
+    setTags((prevTags) => prevTags.filter(tag => tag !== valueToRemove)); // 同步移除标签
+  };
+
   useEffect(() => {
     getEnterQueryCondition();
     getSelectMemberList();
@@ -311,15 +325,12 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                 <Input
                   style={{ width: '400px' }}
                   placeholder="请输入11位号码"
-                  id="numberInput"
+                  value={inputValue} // 使用状态管理输入框的值
+                  onChange={(e) => setInputValue(e.target.value)} // 更新输入框的状态
                 />
                 <Button
                   type="primary"
-                  onClick={() => {
-                    const input = document.getElementById('numberInput');
-                    handleAddTag(input.value, (newVal) => (input.value = newVal));
-                    addSelectedCondition("号码", input.value);
-                  }}
+                  onClick={() => handleAddTag(inputValue.trim())} // 调用添加标签函数
                 >
                   添加为查询条件
                 </Button>
@@ -329,7 +340,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                   <Tag
                     key={tag}
                     closable
-                    onClose={() => handleRemoveTag(tag)}
+                    onClose={() => handleRemoveTag(tag)} // 删除标签
                   >
                     {tag}
                   </Tag>
@@ -337,9 +348,6 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
               </div>
             </Form.Item>
           </Col>
-
-          {/* 营业范围关键词 */}
-          {/* 已选条件展示 */}
           <Col span={24}>
             <Form.Item label="已选条件：">
               <div>
@@ -347,7 +355,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                   <Tag
                     key={index}
                     closable
-                    onClose={() => removeSelectedCondition(index)}
+                    onClose={() => removeSelectedCondition(index)} // 移除已选条件
                     color="blue"
                   >
                     {condition}

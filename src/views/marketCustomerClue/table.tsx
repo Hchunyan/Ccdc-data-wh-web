@@ -261,9 +261,8 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
   }
   const transformAreaTree = (data) => {
     return data.map(item => ({
-      value: item.areaName,
-      label: item.areaName,
-      children: item.childList ? transformAreaTree(item.childList) : []
+      ...item, // 保留原有字段
+      children: item.childList ? transformAreaTree(item.childList) : [] // 确保子节点是数组
     }));
   };
   const transformedAreaTreeList = transformAreaTree(selectAreaTreeList);
@@ -299,9 +298,8 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
 
   const transformIndustryTree = (data) => {
     return data.map(item => ({
-      value: item.industryName,                 // 使用 id 作为 value
-      label: item.industryName,       // 使用 industryName 作为 label
-      children: item.childList ? transformIndustryTree(item.childList) : [] // 递归处理子节点
+      ...item,
+      children: item.childList ? transformIndustryTree(item.childList) : [],
     }));
   };
   const onFinish = (values) => {
@@ -325,6 +323,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
           console.log("查询成功，数据：", res.pageData);
         } else {
           setTeamManagementList([]);
+          setPagination({ totalSize: 0 });
           console.warn("查询返回结果为空或格式不正确");
         }
       })
@@ -421,9 +420,16 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                 style={{ width: '500px' }}
                 allowClear
                 multiple
-                onChange={(value, selectedOptions) =>
-                  updateSelectedConditions("省份地区", selectedOptions.map((opt) => opt.label))
-                }
+                fieldNames={{
+                  label: 'areaName', // 显示的文本使用 areaName
+                  value: 'areaName', // 选择的值也使用 areaName
+                  children: 'childList', // 子节点的字段是 childList
+                }}
+                onChange={(value, selectedOptions) => {
+                  console.log("Selected Value:", value);
+                  console.log("Selected Options:", selectedOptions);
+                  updateSelectedConditions("省份地区", value); // value 就是选中的 areaName
+                }}
               />
             </Form.Item>
           </Col>
@@ -437,8 +443,15 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                 multiple
                 changeOnSelect
                 showCheckedStrategy="SHOW_CHILD" // 仅展示子节点
+                fieldNames={{
+                  label: 'industryName', // 展示的名称是 industryName
+                  value: 'industryName', // 选择的值也是 industryName
+                  children: 'childList', // 子节点是 childList
+                }}
                 onChange={(value, selectedOptions) => {
-                  updateSelectedConditions("所属行业", selectedOptions.map((opt) => opt.label))
+                  console.log("Selected Value:", value);
+                  console.log("Selected Options:", selectedOptions);
+                  updateSelectedConditions("行业", value); // value 是选中的行业名称
                 }}
               />
             </Form.Item>
