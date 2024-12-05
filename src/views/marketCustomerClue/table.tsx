@@ -61,7 +61,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
     { title: '手机', align: 'center', width: 180, ellipsis: true, dataIndex: 'mobile' },
     { title: '其他联系方式', align: 'center', width: 180, ellipsis: true, dataIndex: 'otherContacts' },
     {
-      title: '邮箱', align: 'center', width: 80, dataIndex: 'companyProfile',
+      title: '邮箱', align: 'center', width: 80, dataIndex: 'email',
     },
     {
       title: '营业范围', align: 'center', width: 180, dataIndex: 'businessScope', ellipsis: true,
@@ -69,12 +69,12 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
     { title: '主营产品', align: 'center', width: 90, ellipsis: true, dataIndex: 'mainProducts' },
     { title: '省份地区', align: 'center', width: 180, dataIndex: 'enterProvince' },
     {
-      title: '所属行业', align: 'center', width: 80, ellipsis: true, dataIndex: 'moreTel',
+      title: '所属行业', align: 'center', width: 80, ellipsis: true, dataIndex: 'industryCategory',
     },
     {
       title: '注册资本', align: 'center', width: 80, dataIndex: 'registerCapital',
     },
-    { title: '成立年限', align: 'center', width: 80, dataIndex: 'compStatus' },
+    { title: '成立年限', align: 'center', width: 80, dataIndex: 'conpCreatTime' },
     { title: '企业类型', align: 'center', width: 100, dataIndex: 'subjectType' },
     { title: '企业状态', align: 'center', width: 80, ellipsis: true, dataIndex: 'enterStatus' },
 
@@ -87,9 +87,9 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
     "企业类型": "companyTypeList",
     "省份地区": "provinceList",
     "所属行业": "industry",
-    "营业范围关键词": "businessKeywords",
-    "相关产品": "relatedProducts",
-    "屏蔽词": "blockedWords",
+    "营业范围关键词": "businessScopeList",
+    "相关产品": "mainProductsList",
+    "屏蔽词": "shieldWordList",
   };
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
