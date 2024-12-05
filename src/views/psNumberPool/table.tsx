@@ -451,8 +451,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
           </Form.Item>
         </Form>
       </div>
-      {/* 已选条件 */}
-      {selectedConditions.length > 0 && (
+      {/* {selectedConditions.length > 0 && (
         <Col span={24}>
           <div
             style={{
@@ -467,7 +466,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                   <Tag
                     key={index}
                     closable
-                    onClose={() => removeSelectedCondition(index)} // 移除已选条件
+                    onClose={() => removeSelectedCondition(index)} 
                     color="blue"
                   >
                     {condition}
@@ -477,7 +476,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
             </Form.Item>
           </div>
         </Col>
-      )}
+      )} */}
       {/* 导出部分 */}
       <div
         className="RealTimeListqueryFromTable"
