@@ -55,10 +55,15 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
   const [userSelect, setUserSelect] = useState([]);
   const [paramsQuery, setParamsQuery] = useState<any>({});
   const [isShow, setIsShow] = useState<boolean>(false);
+  const [options, setOptions] = useState([]); // 初始选项
+  const [selectedItems, setSelectedItems] = useState([]); // 已选内容
+  // 处理多选的回调函数
+  const [selectedRowKeys, setSelectedRowKeys] = useState([]); // 存储选中的行键值
+  const [selectedRows, setSelectedRows] = useState([]); // 存储选中的行数据
   const [teamManagementList, setTeamManagementList] = useState([] as any);
   const [pagination, setPagination] = useState<Pagination>({ totalSize: 0 });
   const [selectedConditions, setSelectedConditions] = useState([]);
-  const [selectedCheckboxes, setSelectedCheckboxes] = useState(['1', '2']);  // 存储勾选的复选框
+  const [selectedCheckboxes, setSelectedCheckboxes] = useState([]);  // 存储勾选的复选框
   const [inputValue, setInputValue] = useState(''); // 新增：控制输入框的值
   const columns: ColumnsType<IQuotationReportItem> = [
     {
@@ -68,12 +73,6 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
     { title: '备注', align: 'center', width: 180, ellipsis: true, dataIndex: 'labelDesc' },
 
   ];
-  const [options, setOptions] = useState([]); // 初始选项
-  const [selectedItems, setSelectedItems] = useState([]); // 已选内容
-  // 处理多选的回调函数
-  const [selectedRowKeys, setSelectedRowKeys] = useState([]); // 存储选中的行键值
-  const [selectedRows, setSelectedRows] = useState([]); // 存储选中的行数据
-
   // 监听表格勾选变化
   const onSelectChange = (selectedKeys, selectedRecords) => {
     setSelectedRowKeys(selectedKeys); // 更新选中的键值
@@ -226,10 +225,11 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
         setLoading(false);
       });
   };
+
   const updateSelectedConditions = (type, values) => {
     const newConditions = values.map((value) => `${type}-${value}`);
     setSelectedConditions((prev) =>
-      [...prev.filter((cond) => !cond.startsWith(`${type}-`)), ...newConditions]
+      [...prev?.filter((cond) => !cond.startsWith(`${type}-`)), ...newConditions]
     );
   };
 
@@ -281,8 +281,8 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
   // 移除标签和已选条件
   // 删除标签并更新 selectedCheckboxes
   const handleRemoveTag = (removedTag) => {
-    setTags((prevTags) => prevTags.filter(tag => tag !== removedTag));
-    setSelectedConditions((prev) => prev.filter((cond) => !cond.endsWith(`-${removedTag}`))); // 同步移除已选条件
+    setTags((prevTags) => prevTags?.filter(tag => tag !== removedTag));
+    setSelectedConditions((prev) => prev?.filter((cond) => !cond.endsWith(`-${removedTag}`))); // 同步移除已选条件
 
     // 更新复选框选中项的状态
     setSelectedCheckboxes((prev) => {
@@ -300,32 +300,49 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
   // 移除已选条件并同步更新复选框
   const removeSelectedCondition = (index) => {
     const removedCondition = selectedConditions[index];
-    const valueToRemove = removedCondition.split('-')[1]; // 提取值，即标签的 name
+    const [type, valueToRemove] = removedCondition.split('-'); // 提取条件类型和移除的值
 
-    // 从 selectedConditions 中删除
-    setSelectedConditions((prev) => prev.filter((_, i) => i !== index));
-    setTags((prevTags) => prevTags.filter(tag => tag !== valueToRemove)); // 同步移除标签
-    // 从 selectedCheckboxes 中删除对应的 code
-    const codeToRemove = options.find(item => item.name === valueToRemove)?.code;
-    if (codeToRemove) {
-      // 更新复选框选中项的状态，确保复选框取消勾选
-      setSelectedCheckboxes((prev) => {
-        const updatedCheckboxes = prev.filter((checkbox) => checkbox !== codeToRemove);
-        console.log('Updated checkboxes:', updatedCheckboxes); // 打印检查更新后的复选框状态
-        return updatedCheckboxes;
-      });
+    // 从 selectedConditions 中删除对应的条件
+    setSelectedConditions((prevConditions) => prevConditions.filter((_, i) => i !== index));
+
+    // 如果是标签类型的条件
+    if (type === '标签') {
+      // 找到对应的 code 值
+      const codeToRemove = options.find(item => item.name === valueToRemove)?.code;
+
+      // 移除标签
+      if (codeToRemove) {
+        // 更新标签字段
+        const updatedLabelList = form.getFieldValue('labelList').filter((code) => code !== codeToRemove);
+        form.setFieldValue('labelList', updatedLabelList);
+
+        // 更新复选框状态
+        setSelectedCheckboxes(updatedLabelList);
+      }
     }
+
+    // 如果是号码类型的条件
+    if (type === '号码') {
+      // 从号码列表中移除对应的号码
+      setTags((prevTags) => prevTags?.filter(tag => tag !== valueToRemove));
+
+      // 更新表单中的 numberList，移除对应的号码
+      const updatedNumberList = form.getFieldValue('numberList')?.filter((item) => item !== valueToRemove);
+      form.setFieldValue('numberList', updatedNumberList);
+    }
+
+    // 如果是其他类型的条件，可以在此添加更多逻辑...
   };
+
+
   const handleCheckboxChange = (checkedValues) => {
-    setSelectedCheckboxes(checkedValues); // 更新复选框选中的值
-
-    // 获取复选框选中的标签名称，并更新已选条件
-    const newConditions = options
-      .filter((item) => checkedValues.includes(item.code))
-      .map((item) => `标签-${item.name}`);  // 使用 name 而不是 code
-
-    setSelectedConditions(newConditions);  // 更新已选条件
+    setSelectedCheckboxes(checkedValues);
+    // 触发更新 selectedConditions
+    updateSelectedConditions("标签", checkedValues.map((code) =>
+      options.find((item) => item.code === code).name
+    ));
   };
+
 
   useEffect(() => {
     getEnterQueryCondition();
@@ -349,15 +366,22 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
           <Col span={24}>
             <Form.Item name="labelList" label="标签：">
               <Checkbox.Group
-                value={selectedCheckboxes} // 确保复选框选中状态与 selectedCheckboxes 一致
-                options={options.map((item) => ({
-                  label: item.name,
-                  value: item.code,
-                }))}
-                onChange={handleCheckboxChange}
-              />
+                onChange={(checkedValues) => {
+                  // 当复选框状态变化时，更新 selectedConditions 和 labelList 字段
+                  updateSelectedConditions("标签", checkedValues.map((code) =>
+                    options.find((item) => item.code === code).name
+                  ));
+                }}
+              >
+                {options.map((item, index) => (
+                  <Checkbox key={index} value={item.code}>
+                    {item.name}
+                  </Checkbox>
+                ))}
+              </Checkbox.Group>
             </Form.Item>
           </Col>
+
 
           {/* 手机号输入 */}
           <Col span={24}>

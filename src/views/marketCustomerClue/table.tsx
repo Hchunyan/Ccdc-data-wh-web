@@ -380,41 +380,58 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
     // 根据类型清除关联内容
     switch (type) {
       case '省份地区':
-        form.setFieldValue('provinceList', form.getFieldValue('provinceList').filter((item) => item !== value));
+        // 从表单中移除相应的省份地区
+        const updatedProvinceList = form.getFieldValue('provinceList').filter((item) => item !== value);
+        form.setFieldValue('provinceList', updatedProvinceList); // 更新表单中的省份列表
         break;
       case '行业':
-        form.setFieldValue('industry', form.getFieldValue('industry').filter((item) => item !== value));
+        // 从表单中移除相应的行业
+        const updatedIndustry = form.getFieldValue('industry').filter((item) => item !== value);
+        form.setFieldValue('industry', updatedIndustry); // 更新表单中的行业列表
         break;
       case '联系方式':
+        // 从表单中移除相应的联系方式
         form.setFieldValue('contactList', form.getFieldValue('contactList').filter((item) => item !== value));
         break;
       case '注册资本':
+        // 从表单中移除相应的注册资本
         form.setFieldValue('registeredCapitalList', form.getFieldValue('registeredCapitalList').filter((item) => item !== value));
         break;
       case '成立年限':
+        // 从表单中移除相应的成立年限
         form.setFieldValue('compCreatTimeList', form.getFieldValue('compCreatTimeList').filter((item) => item !== value));
         break;
       case '企业状态':
+        // 从表单中移除相应的企业状态
         form.setFieldValue('compStatusList', form.getFieldValue('compStatusList').filter((item) => item !== value));
         break;
       case '企业类型':
+        // 从表单中移除相应的企业类型
         form.setFieldValue('companyTypeList', form.getFieldValue('companyTypeList').filter((item) => item !== value));
         break;
       case '营业范围关键词':
+        // 从营业范围关键词数组中移除相应的关键词
         setBusinessKeywords((prev) => prev.filter((item) => item !== value));
         break;
       case '相关产品':
+        // 从相关产品数组中移除相应的产品
         setRelatedProducts((prev) => prev.filter((item) => item !== value));
         break;
       case '屏蔽词':
+        // 从屏蔽词数组中移除相应的词
         setBlockedWords((prev) => prev.filter((item) => item !== value));
         break;
       default:
         break;
     }
-
+    const updatedConditions = selectedConditions.filter((_, idx) => idx !== index);
+    setSelectedConditions(updatedConditions); // 更新 selectedConditions 的值
     // 移除已选条件
-    setSelectedConditions((prev) => prev.filter((_, i) => i !== index));
+    // 如果删除了所有条件，清空表单中的值
+    if (updatedConditions.length === 0) {
+      form.setFieldValue('provinceList', []);  // 清空省份地区
+      form.setFieldValue('industry', []);      // 清空行业
+    }
   };
 
 
@@ -463,6 +480,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                 style={{ width: '500px' }}
                 allowClear
                 multiple
+                value={form.getFieldValue('provinceList')} // 确保 Cascader 的值绑定到表单字段
                 fieldNames={{
                   label: 'areaName', // 显示的文本使用 areaName
                   value: 'areaName', // 选择的值也使用 areaName
@@ -486,6 +504,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                 multiple
                 changeOnSelect
                 showCheckedStrategy="SHOW_CHILD" // 仅展示子节点
+                value={form.getFieldValue('industry')} // 确保 Cascader 的值绑定到表单字段
                 fieldNames={{
                   label: 'industryName', // 展示的名称是 industryName
                   value: 'industryName', // 选择的值也是 industryName
@@ -713,22 +732,6 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
             </div>
           </Form.Item>
 
-          <Col span={24}>
-            <Form.Item label="已选条件：">
-              <div>
-                {selectedConditions.map((condition, index) => (
-                  <Tag
-                    key={index}
-                    closable
-                    onClose={() => removeSelectedCondition(index)}
-                    color="blue"
-                  >
-                    {condition}
-                  </Tag>
-                ))}
-              </div>
-            </Form.Item>
-          </Col>
           {/* 提交与清空 */}
           <Form.Item>
             <Row gutter={8}>
@@ -747,10 +750,30 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
           </Form.Item>
         </Form>
       </div>
+
       <div
         className="RealTimeListqueryFromTable"
-        style={{ padding: '10px', borderRadius: '4px' }}
+        style={{ padding: '10px', borderRadius: '4px', borderTop: '1px solid #d9d9d9' }}
       >
+        {selectedConditions.length > 0 && (
+          <Col span={24}>
+            <Form.Item label="已选条件：" style={{ marginBottom: 0 }}>
+              {/* 使用 border-top 为已选条件部分添加横线 */}
+              <div >
+                {selectedConditions.map((condition, index) => (
+                  <Tag
+                    key={index}
+                    closable
+                    onClose={() => removeSelectedCondition(index)}
+                    color="blue"
+                  >
+                    {condition}
+                  </Tag>
+                ))}
+              </div>
+            </Form.Item>
+          </Col>
+        )}
         <div
           className="choxSeleBox"
           style={{ display: 'flex', alignItems: 'center' }}
