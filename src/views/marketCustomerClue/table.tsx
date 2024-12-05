@@ -381,7 +381,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
 
   const updateSelectedConditions = async (type, values) => {
     // 将中文字段名映射为英文字段名
-    const fieldKey = FIELD_MAPPING[type];
+    const fieldKey = [type];
     if (!fieldKey) {
       console.error(`未知字段：${type}`);
       return;
@@ -399,35 +399,34 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
     setSelectedConditions(updatedConditions);
 
     // 构建查询参数，包括字段名转换为英文
-    const queryData = {
-      ...buildQueryDataFromConditions(updatedConditions.map((cond) => {
-        const [field, value] = cond.split('-');
-        return `${FIELD_MAPPING[field]}-${value}`;  // 转换为英文
-      })),
-      pageNumber: pageParams.pageNumber,
-      pageSize: pageParams.pageSize,
-    };
+    // const queryData = {
+    //   ...buildQueryDataFromConditions(updatedConditions.map((cond) => {
+    //     const [field, value] = cond.split('-');
+    //     return `${FIELD_MAPPING[field]}-${value}`;  // 转换为英文
+    //   })),
+    //   pageNumber: pageParams.pageNumber,
+    //   pageSize: pageParams.pageSize,
+    // };
+    // console.log("更新的查询条件：", updatedConditions);
+    // console.log("构建的查询参数：", queryData);
 
-    console.log("更新的查询条件：", updatedConditions);
-    console.log("构建的查询参数：", queryData);
-
-    // 调用查询接口
-    try {
-      setLoading(true);
-      const response = await selectMarketClueList(queryData);
-      if (response && response.pageData) {
-        setTeamManagementList(response.pageData);
-        setPagination({ totalSize: response.totalSize });
-      } else {
-        setTeamManagementList([]);
-        setPagination({ totalSize: 0 });
-      }
-    } catch (error) {
-      console.error("查询失败：", error);
-      message.error("查询失败，请稍后重试！");
-    } finally {
-      setLoading(false);
-    }
+    // // 调用查询接口
+    // try {
+    //   setLoading(true);
+    //   const response = await selectMarketClueList(queryData);
+    //   if (response && response.pageData) {
+    //     setTeamManagementList(response.pageData);
+    //     setPagination({ totalSize: response.totalSize });
+    //   } else {
+    //     setTeamManagementList([]);
+    //     setPagination({ totalSize: 0 });
+    //   }
+    // } catch (error) {
+    //   console.error("查询失败：", error);
+    //   message.error("查询失败，请稍后重试！");
+    // } finally {
+    //   setLoading(false);
+    // }
   };
 
 
@@ -568,6 +567,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                 options={transformedAreaTreeList}
                 placeholder="请选择省份地区"
                 style={{ width: '500px' }}
+                getPopupContainer={(triggerNode) => triggerNode.parentNode}
                 allowClear
                 multiple
                 value={form.getFieldValue('provinceList')} // 确保 Cascader 的值绑定到表单字段
@@ -590,6 +590,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                 options={transformedIndustryList} // 使用转换后的数据
                 placeholder="请选择所属行业"
                 style={{ width: '500px' }}
+                getPopupContainer={(triggerNode) => triggerNode.parentNode}
                 allowClear
                 multiple
                 changeOnSelect
