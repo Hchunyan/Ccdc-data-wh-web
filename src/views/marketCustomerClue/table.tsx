@@ -593,6 +593,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
           <Col span={24}>
             <Form.Item name="companyTypeList" label="企业类型：">
               <Checkbox.Group
+                style={{ marginTop: '5px' }}
                 options={queryConditions.organizationList.map((item) => ({
                   label: item.name,
                   value: item.code,
@@ -654,7 +655,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
             <Input.Group compact>
               <Input
                 placeholder="请输入相关产品"
-                style={{ width: '400px' }}
+                style={{ width: '442px' }}
                 value={inputValues.products}
                 onChange={(e) => handleInputChange(e, 'products')}
                 onPressEnter={() => {
@@ -695,7 +696,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
             <Input.Group compact>
               <Input
                 placeholder="请输入屏蔽词"
-                style={{ width: '400px' }}
+                style={{ width: '455px' }}
                 value={inputValues.blocked}
                 onChange={(e) => handleInputChange(e, 'blocked')}
                 onPressEnter={() => {
@@ -753,7 +754,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
 
       <div
         className="RealTimeListqueryFromTable"
-        style={{ padding: '10px', borderRadius: '4px', borderTop: '1px solid #d9d9d9' }}
+        style={{ padding: '10px', borderRadius: '4px', borderTop: '1px solid #d9d9d9', marginTop: '10px' }}
       >
         {selectedConditions.length > 0 && (
           <Col span={24}>
@@ -776,7 +777,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
         )}
         <div
           className="choxSeleBox"
-          style={{ display: 'flex', alignItems: 'center' }}
+          style={{ display: 'flex', alignItems: 'center', marginTop: '10px' }}
         >
           <div>
             已选择

@@ -70,7 +70,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
       title: '号码', align: 'center', width: 200, fixed: 'left', dataIndex: 'phoneNum',
     },
     { title: '标签', align: 'center', width: 80, dataIndex: 'labelDesc', },
-    { title: '备注', align: 'center', width: 180, ellipsis: true, dataIndex: 'labelDesc' },
+    { title: '备注', align: 'center', width: 180, ellipsis: true, },
 
   ];
   // 监听表格勾选变化
