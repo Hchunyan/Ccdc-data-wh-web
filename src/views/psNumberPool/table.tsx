@@ -231,13 +231,15 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
     setSelectedConditions((prev) =>
       [...prev?.filter((cond) => !cond.startsWith(`${type}-`)), ...newConditions]
     );
+    const updatedParams = {
+      ...form.getFieldsValue(), // 实时从表单获取值
+      pageNumber: pageParams.pageNumber,
+      pageSize: pageParams.pageSize,
+      // 删除条件后从第一页开始
+    };
+    fetchData(updatedParams);
   };
 
-  const addSelectedCondition = (type, value) => {
-    if (value) {  // 确保 value 不为空
-      setSelectedConditions((prev) => [...prev, `${type}-${value}`]);
-    }
-  };
 
   const onReset = () => {
     form.resetFields(); // 重置表单
@@ -248,7 +250,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
     console.log("表单已重置");
 
     // 重新获取初始数据
-    apiSelectQuotaList({ pageNumber: 1, pageSize: 10 })
+    selectNumberPoolList({ pageNumber: 1, pageSize: 10 })
       .then((res) => {
         setTeamManagementList(res.pageData); // 更新表格数据
         setPagination({ totalSize: res.totalSize }); // 更新总条数
@@ -291,6 +293,25 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
       return updatedCheckboxes;
     });
   };
+  const fetchData = (params) => {
+    setLoading(true);
+    selectNumberPoolList(params)
+      .then((res) => {
+        if (res && res.pageData) {
+          setTeamManagementList(res.pageData);
+          setPagination({ totalSize: res.totalSize });
+        } else {
+          setTeamManagementList([]);
+          setPagination({ totalSize: 0 });
+        }
+      })
+      .catch((error) => {
+        console.error("查询失败：", error);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  };
 
   // 移除已选条件
   // 移除已选条件并同步更新复选框
@@ -326,17 +347,14 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
       const updatedNumberList = form.getFieldValue('numberList')?.filter((item) => item !== valueToRemove);
       form.setFieldValue('numberList', updatedNumberList);
     }
-
+    const updatedParams = {
+      ...form.getFieldsValue(), // 实时从表单获取值
+      pageNumber: pageParams.pageNumber,
+      pageSize: pageParams.pageSize,
+      // 删除条件后从第一页开始
+    };
+    fetchData(updatedParams);
     // 如果是其他类型的条件，可以在此添加更多逻辑...
-  };
-
-
-  const handleCheckboxChange = (checkedValues) => {
-    setSelectedCheckboxes(checkedValues);
-    // 触发更新 selectedConditions
-    updateSelectedConditions("标签", checkedValues.map((code) =>
-      options.find((item) => item.code === code).name
-    ));
   };
 
 

@@ -418,7 +418,6 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
       if (response && response.pageData) {
         setTeamManagementList(response.pageData);
         setPagination({ totalSize: response.totalSize });
-        message.success("查询成功！");
       } else {
         setTeamManagementList([]);
         setPagination({ totalSize: 0 });
@@ -433,7 +432,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
 
 
 
-  const removeSelectedCondition = (index) => {
+  const removeSelectedCondition = async (index) => {
     const removedCondition = selectedConditions[index];
     const [type, value] = removedCondition.split('-');
 
@@ -492,8 +491,38 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
       form.setFieldValue('provinceList', []);  // 清空省份地区
       form.setFieldValue('industry', []);      // 清空行业
     }
-  };
+    // 调用查询接口
+    // 构建查询参数，包括字段名转换为英文
+    const queryData = {
+      ...buildQueryDataFromConditions(updatedConditions.map((cond) => {
+        const [field, value] = cond.split('-');
+        return `${FIELD_MAPPING[field]}-${value}`;  // 转换为英文
+      })),
+      pageNumber: pageParams.pageNumber,
+      pageSize: pageParams.pageSize,
+    };
 
+    console.log("更新的查询条件：", updatedConditions);
+    console.log("构建的查询参数：", queryData);
+
+    // 调用查询接口
+    try {
+      setLoading(true);
+      const response = await selectMarketClueList(queryData);
+      if (response && response.pageData) {
+        setTeamManagementList(response.pageData);
+        setPagination({ totalSize: response.totalSize });
+      } else {
+        setTeamManagementList([]);
+        setPagination({ totalSize: 0 });
+      }
+    } catch (error) {
+      console.error("查询失败：", error);
+      message.error("查询失败，请稍后重试！");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const transformedIndustryList = transformIndustryTree(queryConditions.inquiryTreeList);
   useEffect(() => {
@@ -670,7 +699,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
             </Form.Item>
           </Col>
 
-          <Form.Item label="营业范围关键词：">
+          <Form.Item label="营业范围关键词：" style={{ marginTop: '20px' }}>
             <Input.Group compact>
               <Input
                 placeholder="请输入经营范围"
