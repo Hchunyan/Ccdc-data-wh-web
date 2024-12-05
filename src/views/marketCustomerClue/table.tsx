@@ -306,10 +306,12 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
     console.log("Form values:", values);
     setLoading(true);
 
-    const queryData = buildQueryData(values);
-
-    setPageParams({ pageNumber: 1, pageSize: pageParams.pageSize });
-    setQueryParams(queryData);
+    // 构建查询参数，包含分页信息
+    const queryData = {
+      ...buildQueryData(values),
+      pageNumber: pageParams.pageNumber, // 当前页码
+      pageSize: pageParams.pageSize,     // 每页条数
+    };
 
     console.log("查询参数：", queryData);
 
@@ -372,8 +374,49 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
     );
   };
   const removeSelectedCondition = (index) => {
+    const removedCondition = selectedConditions[index];
+    const [type, value] = removedCondition.split('-');
+
+    // 根据类型清除关联内容
+    switch (type) {
+      case '省份地区':
+        form.setFieldValue('provinceList', form.getFieldValue('provinceList').filter((item) => item !== value));
+        break;
+      case '行业':
+        form.setFieldValue('industry', form.getFieldValue('industry').filter((item) => item !== value));
+        break;
+      case '联系方式':
+        form.setFieldValue('contactList', form.getFieldValue('contactList').filter((item) => item !== value));
+        break;
+      case '注册资本':
+        form.setFieldValue('registeredCapitalList', form.getFieldValue('registeredCapitalList').filter((item) => item !== value));
+        break;
+      case '成立年限':
+        form.setFieldValue('compCreatTimeList', form.getFieldValue('compCreatTimeList').filter((item) => item !== value));
+        break;
+      case '企业状态':
+        form.setFieldValue('compStatusList', form.getFieldValue('compStatusList').filter((item) => item !== value));
+        break;
+      case '企业类型':
+        form.setFieldValue('companyTypeList', form.getFieldValue('companyTypeList').filter((item) => item !== value));
+        break;
+      case '营业范围关键词':
+        setBusinessKeywords((prev) => prev.filter((item) => item !== value));
+        break;
+      case '相关产品':
+        setRelatedProducts((prev) => prev.filter((item) => item !== value));
+        break;
+      case '屏蔽词':
+        setBlockedWords((prev) => prev.filter((item) => item !== value));
+        break;
+      default:
+        break;
+    }
+
+    // 移除已选条件
     setSelectedConditions((prev) => prev.filter((_, i) => i !== index));
   };
+
 
   const transformedIndustryList = transformIndustryTree(queryConditions.inquiryTreeList);
   useEffect(() => {

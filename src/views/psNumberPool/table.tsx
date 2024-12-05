@@ -313,7 +313,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
               <Checkbox.Group
                 options={options.map((item) => ({
                   label: item.name,
-                  value: item.name,
+                  value: item.code,
                 }))}
                 onChange={(checkedValues) => updateSelectedConditions("标签", checkedValues)}
               />
