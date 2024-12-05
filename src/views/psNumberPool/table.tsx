@@ -243,8 +243,8 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
     form.resetFields(); // 重置表单
     setQueryParams({}); // 清空查询参数
     setPageParams({ pageNumber: 1, pageSize: 10 }); // 重置分页到第一页，默认每页10条
-    setDynamicTags1([]); // 如果有动态标签，清空
-    setDynamicTags2([]); // 如果有动态标签，清空
+    setSelectedConditions([]);
+    setTags([])// 重置数组为空
     console.log("表单已重置");
 
     // 重新获取初始数据
@@ -292,10 +292,6 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
     });
   };
 
-  useEffect(() => {
-    setSelectedCheckboxes(selectedCheckboxes)
-    console.log('Updated checkboxes:', selectedCheckboxes); // 打印 selectedCheckboxes 的值，确保它已更新
-  }, [selectedCheckboxes]); // 依赖于 selectedCheckboxes，状态更新后打印
   // 移除已选条件
   // 移除已选条件并同步更新复选框
   const removeSelectedCondition = (index) => {

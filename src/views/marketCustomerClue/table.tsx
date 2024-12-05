@@ -27,10 +27,8 @@ interface Props {
 
 const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
   const [form] = Form.useForm();
-  const [dynamicTags1, setDynamicTags1] = useState<string[]>([]);
   const [formLayout, setFormLayout] = useState<LayoutType>('horizontal');
   const [checked, setChecked] = useState(true);
-  const [dynamicTags2, setDynamicTags2] = useState<string[][]>([]);
   const [selectAreaTreeList, setselectAreaTreeList] = useState<string[][]>([]);
   const [queryConditions, setQueryConditions] = useState({
     registeredCapitalList: [],
@@ -77,10 +75,23 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
       title: '注册资本', align: 'center', width: 80, dataIndex: 'registerCapital',
     },
     { title: '成立年限', align: 'center', width: 80, dataIndex: 'compStatus' },
-    { title: '企业类型', align: 'center', width: 100, dataIndex: 'conpCreatTime' },
+    { title: '企业类型', align: 'center', width: 100, dataIndex: 'subjectType' },
     { title: '企业状态', align: 'center', width: 80, ellipsis: true, dataIndex: 'enterStatus' },
 
   ];
+  const FIELD_MAPPING = {
+    "联系方式": "contactList",
+    "注册资本": "registeredCapitalList",
+    "成立年限": "compCreatTimeList",
+    "企业状态": "compStatusList",
+    "企业类型": "companyTypeList",
+    "省份地区": "provinceList",
+    "所属行业": "industry",
+    "营业范围关键词": "businessKeywords",
+    "相关产品": "relatedProducts",
+    "屏蔽词": "blockedWords",
+  };
+
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
   const buildQueryData = (values) => {
     const provinceList = [];
@@ -178,9 +189,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
   const rowSelection = {
     selectedRowKeys,
     onChange: onSelectChange,
-    // 你可以在这里进一步控制选择逻辑
-    // onSelect: (record, selected, selectedRows) => { /* 自定义行为 */ },
-    // onSelectAll: (selected, selectedRows, changeRows) => { /* 自定义行为 */ },
+
   };
   const getEnterQueryCondition = async () => {
     try {
@@ -209,10 +218,6 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
     } catch (error) {
     }
   }
-  const onChange = (e: CheckboxChangeEvent) => {
-    console.log('checked = ', e.target.checked);
-    setChecked(e.target.checked);
-  };
   // 提交导出请求
   const handleExport = () => {
     // 获取表单数据
@@ -336,13 +341,6 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
         setLoading(false);
       });
   };
-
-
-
-  const handleCompStatusChange = (checkedValues) => {
-    setCompStatusArray(checkedValues); // 更新状态为数组
-    console.log('当前选中值数组:', checkedValues);
-  };
   const [businessScopeList, setBusinessKeywords] = useState([]);
   const [mainProductsList, setRelatedProducts] = useState([]);
   const [shieldWordList, setBlockedWords] = useState([]);
@@ -352,10 +350,11 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
     form.resetFields(); // 重置表单
     setQueryParams({}); // 清空查询参数
     setPageParams({ pageNumber: 1, pageSize: 10 }); // 重置分页到第一页，默认每页10条
-    setDynamicTags1([]); // 如果有动态标签，清空
-    setDynamicTags2([]); // 如果有动态标签，清空
-    console.log("表单已重置");
     setSelectedConditions([]);
+    setBusinessKeywords([])
+    setRelatedProducts([])
+    setBlockedWords([])
+
     // 重新获取初始数据
     selectMarketClueList({ pageNumber: 1, pageSize: 10 })
       .then((res) => {
@@ -367,12 +366,73 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
         console.error("重置后数据加载失败：", error);
       });
   };
-  const updateSelectedConditions = (type, values) => {
-    const newConditions = values.map((value) => `${type}-${value}`);
-    setSelectedConditions((prev) =>
-      [...prev.filter((cond) => !cond.startsWith(`${type}-`)), ...newConditions]
-    );
+  const buildQueryDataFromConditions = (conditions) => {
+    const query = {};
+    conditions.forEach((condition) => {
+      const [field, value] = condition.split("-");
+      if (!query[field]) {
+        query[field] = [];
+      }
+      query[field].push(value);
+    });
+    return query;
   };
+
+
+  const updateSelectedConditions = async (type, values) => {
+    // 将中文字段名映射为英文字段名
+    const fieldKey = FIELD_MAPPING[type];
+    if (!fieldKey) {
+      console.error(`未知字段：${type}`);
+      return;
+    }
+
+    // 构建新的条件（中文）
+    const newConditions = values.map((value) => `${type}-${value}`);
+
+    // 合并新条件，移除旧的同类型条件
+    const updatedConditions = [
+      ...selectedConditions.filter((cond) => !cond.startsWith(`${type}-`)),
+      ...newConditions,
+    ];
+
+    setSelectedConditions(updatedConditions);
+
+    // 构建查询参数，包括字段名转换为英文
+    const queryData = {
+      ...buildQueryDataFromConditions(updatedConditions.map((cond) => {
+        const [field, value] = cond.split('-');
+        return `${FIELD_MAPPING[field]}-${value}`;  // 转换为英文
+      })),
+      pageNumber: pageParams.pageNumber,
+      pageSize: pageParams.pageSize,
+    };
+
+    console.log("更新的查询条件：", updatedConditions);
+    console.log("构建的查询参数：", queryData);
+
+    // 调用查询接口
+    try {
+      setLoading(true);
+      const response = await selectMarketClueList(queryData);
+      if (response && response.pageData) {
+        setTeamManagementList(response.pageData);
+        setPagination({ totalSize: response.totalSize });
+        message.success("查询成功！");
+      } else {
+        setTeamManagementList([]);
+        setPagination({ totalSize: 0 });
+      }
+    } catch (error) {
+      console.error("查询失败：", error);
+      message.error("查询失败，请稍后重试！");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+
+
   const removeSelectedCondition = (index) => {
     const removedCondition = selectedConditions[index];
     const [type, value] = removedCondition.split('-');
@@ -618,15 +678,21 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                 value={inputValues.business}
                 onChange={(e) => handleInputChange(e, 'business')}
                 onPressEnter={() => {
-                  addTag('business', inputValues.business, setBusinessKeywords);
-                  updateSelectedConditions("营业范围关键词", [...businessScopeList, inputValues.business]);
+                  if (inputValues.business.trim()) { // 检查值是否为空
+                    addTag('business', inputValues.business, setBusinessKeywords);
+                    updateSelectedConditions("营业范围关键词", [...businessScopeList, inputValues.business]);
+                  }
                 }}
               />
               <Button
                 type="primary"
                 onClick={() => {
-                  addTag('business', inputValues.business, setBusinessKeywords);
-                  updateSelectedConditions("营业范围关键词", [...businessScopeList, inputValues.business]);
+                  if (inputValues.business.trim()) { // 检查值是否为空
+                    addTag('business', inputValues.business, setBusinessKeywords);
+                    updateSelectedConditions("营业范围关键词", [...businessScopeList, inputValues.business]);
+                  } else {
+                    message.warn('请输入数据！');
+                  }
                 }}
               >
                 添加查询条件
@@ -659,15 +725,21 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                 value={inputValues.products}
                 onChange={(e) => handleInputChange(e, 'products')}
                 onPressEnter={() => {
-                  addTag('products', inputValues.products, setRelatedProducts);
-                  updateSelectedConditions("相关产品", [...mainProductsList, inputValues.products]);
+                  if (inputValues.products.trim()) { // 检查值是否为空
+                    addTag('products', inputValues.products, setRelatedProducts);
+                    updateSelectedConditions("相关产品", [...mainProductsList, inputValues.products]);
+                  }
                 }}
               />
               <Button
                 type="primary"
                 onClick={() => {
-                  addTag('products', inputValues.products, setRelatedProducts);
-                  updateSelectedConditions("相关产品", [...mainProductsList, inputValues.products]);
+                  if (inputValues.products.trim()) { // 检查值是否为空
+                    addTag('products', inputValues.products, setRelatedProducts);
+                    updateSelectedConditions("相关产品", [...mainProductsList, inputValues.products]);
+                  } else {
+                    message.warn('请输入数据！');
+                  }
                 }}
               >
                 添加查询条件
@@ -700,15 +772,21 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                 value={inputValues.blocked}
                 onChange={(e) => handleInputChange(e, 'blocked')}
                 onPressEnter={() => {
-                  addTag('blocked', inputValues.blocked, setBlockedWords);
-                  updateSelectedConditions("屏蔽词", [...shieldWordList, inputValues.blocked]);
+                  if (inputValues.blocked.trim()) { // 检查值是否为空
+                    addTag('blocked', inputValues.blocked, setBlockedWords);
+                    updateSelectedConditions("屏蔽词", [...shieldWordList, inputValues.blocked]);
+                  }
                 }}
               />
               <Button
                 type="primary"
                 onClick={() => {
-                  addTag('blocked', inputValues.blocked, setBlockedWords);
-                  updateSelectedConditions("屏蔽词", [...shieldWordList, inputValues.blocked]);
+                  if (inputValues.blocked.trim()) { // 检查值是否为空
+                    addTag('blocked', inputValues.blocked, setBlockedWords);
+                    updateSelectedConditions("屏蔽词", [...shieldWordList, inputValues.blocked]);
+                  } else {
+                    message.warn('请输入数据！');
+                  }
                 }}
               >
                 添加查询条件
