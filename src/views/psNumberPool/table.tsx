@@ -58,6 +58,7 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
   const [teamManagementList, setTeamManagementList] = useState([] as any);
   const [pagination, setPagination] = useState<Pagination>({ totalSize: 0 });
   const [selectedConditions, setSelectedConditions] = useState([]);
+  const [selectedCheckboxes, setSelectedCheckboxes] = useState(['1', '2']);  // 存储勾选的复选框
   const [inputValue, setInputValue] = useState(''); // 新增：控制输入框的值
   const columns: ColumnsType<IQuotationReportItem> = [
     {
@@ -278,17 +279,52 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
   };
 
   // 移除标签和已选条件
+  // 删除标签并更新 selectedCheckboxes
   const handleRemoveTag = (removedTag) => {
     setTags((prevTags) => prevTags.filter(tag => tag !== removedTag));
     setSelectedConditions((prev) => prev.filter((cond) => !cond.endsWith(`-${removedTag}`))); // 同步移除已选条件
+
+    // 更新复选框选中项的状态
+    setSelectedCheckboxes((prev) => {
+      const updatedCheckboxes = prev.filter((checkbox) => checkbox !== removedTag);
+      console.log('Updated checkboxes:', updatedCheckboxes); // 打印检查更新后的复选框状态
+      return updatedCheckboxes;
+    });
   };
 
+  useEffect(() => {
+    setSelectedCheckboxes(selectedCheckboxes)
+    console.log('Updated checkboxes:', selectedCheckboxes); // 打印 selectedCheckboxes 的值，确保它已更新
+  }, [selectedCheckboxes]); // 依赖于 selectedCheckboxes，状态更新后打印
   // 移除已选条件
+  // 移除已选条件并同步更新复选框
   const removeSelectedCondition = (index) => {
     const removedCondition = selectedConditions[index];
-    const valueToRemove = removedCondition.split('-')[1]; // 提取值
+    const valueToRemove = removedCondition.split('-')[1]; // 提取值，即标签的 name
+
+    // 从 selectedConditions 中删除
     setSelectedConditions((prev) => prev.filter((_, i) => i !== index));
     setTags((prevTags) => prevTags.filter(tag => tag !== valueToRemove)); // 同步移除标签
+    // 从 selectedCheckboxes 中删除对应的 code
+    const codeToRemove = options.find(item => item.name === valueToRemove)?.code;
+    if (codeToRemove) {
+      // 更新复选框选中项的状态，确保复选框取消勾选
+      setSelectedCheckboxes((prev) => {
+        const updatedCheckboxes = prev.filter((checkbox) => checkbox !== codeToRemove);
+        console.log('Updated checkboxes:', updatedCheckboxes); // 打印检查更新后的复选框状态
+        return updatedCheckboxes;
+      });
+    }
+  };
+  const handleCheckboxChange = (checkedValues) => {
+    setSelectedCheckboxes(checkedValues); // 更新复选框选中的值
+
+    // 获取复选框选中的标签名称，并更新已选条件
+    const newConditions = options
+      .filter((item) => checkedValues.includes(item.code))
+      .map((item) => `标签-${item.name}`);  // 使用 name 而不是 code
+
+    setSelectedConditions(newConditions);  // 更新已选条件
   };
 
   useEffect(() => {
@@ -308,17 +344,22 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
         <Form form={form} onFinish={onFinish}
           loading={loading} // 绑定 loading 状态
           initialValues={{ layout: formLayout }} autoComplete="off">
+
+          {/* 标签选择 */}
           <Col span={24}>
             <Form.Item name="labelList" label="标签：">
               <Checkbox.Group
+                value={selectedCheckboxes} // 确保复选框选中状态与 selectedCheckboxes 一致
                 options={options.map((item) => ({
                   label: item.name,
                   value: item.code,
                 }))}
-                onChange={(checkedValues) => updateSelectedConditions("标签", checkedValues)}
+                onChange={handleCheckboxChange}
               />
             </Form.Item>
           </Col>
+
+          {/* 手机号输入 */}
           <Col span={24}>
             <Form.Item label="号码：" name="numberList">
               <Input.Group compact>
@@ -335,6 +376,8 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                   添加为查询条件
                 </Button>
               </Input.Group>
+
+              {/* 显示添加的号码标签 */}
               <div style={{ marginTop: '16px' }}>
                 {tags.map(tag => (
                   <Tag
@@ -342,13 +385,44 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                     closable
                     onClose={() => handleRemoveTag(tag)} // 删除标签
                   >
-                    {tag}
+                    号码-{tag}
                   </Tag>
                 ))}
               </div>
             </Form.Item>
           </Col>
-          <Col span={24}>
+
+
+
+          {/* 提交与清空 */}
+          <Form.Item>
+            <Row gutter={8}>
+              <Col>
+                {buttonList.includes('/selectMarketEnterList') && (
+                  <Button type="primary" htmlType="submit">
+                    查询
+                  </Button>
+                )}
+              </Col>
+              <Col>
+                <Button htmlType="button" onClick={onReset}>
+                  清空
+                </Button>
+              </Col>
+            </Row>
+          </Form.Item>
+        </Form>
+      </div>
+      {/* 已选条件 */}
+      {selectedConditions.length > 0 && (
+        <Col span={24}>
+          <div
+            style={{
+              padding: '10px',
+              borderTop: '1px solid #ddd',
+              backgroundColor: '#fff',
+            }}
+          >
             <Form.Item label="已选条件：">
               <div>
                 {selectedConditions.map((condition, index) => (
@@ -363,25 +437,10 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
                 ))}
               </div>
             </Form.Item>
-          </Col>
-          {/* 提交与清空 */}
-          <Form.Item>
-            <Row gutter={8}>
-              <Col>
-
-                {buttonList.includes('/selectMarketEnterList') ? <Button type="primary" htmlType="submit">
-                  查询
-                </Button> : ''}
-              </Col>
-              <Col>
-                <Button htmlType="button" onClick={onReset}>
-                  清空
-                </Button>
-              </Col>
-            </Row>
-          </Form.Item>
-        </Form>
-      </div>
+          </div>
+        </Col>
+      )}
+      {/* 导出部分 */}
       <div
         className="RealTimeListqueryFromTable"
         style={{ padding: '10px', borderRadius: '4px' }}
@@ -395,21 +454,23 @@ const MemberManagementTable = ({ onUpdated, onDetails, onAdd }: Props) => {
             <span style={{ color: '#0055ff', fontWeight: 'bold' }}> {selectedRowKeys.length}</span>项
           </div>
 
-          {buttonList.includes('/exportMarketEnter') ? <button
-            className="eleExport"
-            onClick={handleExport}  //
-            style={{
-              backgroundColor: '#007bff',
-              color: '#fff',
-              border: 'none',
-              padding: '6px 12px',
-              borderRadius: '4px',
-              cursor: 'pointer',
-              marginLeft: '10px'
-            }}
-          >
-            导出
-          </button> : ''}
+          {buttonList.includes('/exportMarketEnter') && (
+            <button
+              className="eleExport"
+              onClick={handleExport}
+              style={{
+                backgroundColor: '#007bff',
+                color: '#fff',
+                border: 'none',
+                padding: '6px 12px',
+                borderRadius: '4px',
+                cursor: 'pointer',
+                marginLeft: '10px'
+              }}
+            >
+              导出
+            </button>
+          )}
         </div>
       </div>
 
