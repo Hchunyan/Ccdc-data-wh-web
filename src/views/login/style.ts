@@ -24,18 +24,23 @@ export const LoginStyle = styled.div`
     cursor: pointer;
   }
   .login{
-    width: 600px;
-    height: 400px;
-    margin: 0 auto;
-    margin-top: 12%;
-    box-sizing: border-box;
- p {
-    display: flex; /* 使用 Flexbox 布局 */
-    align-items: center; /* 使图片和文字垂直居中对齐 */
-    justify-content: center; /* 使内容水平居中对齐 */
-    width: 80%; /* 容器的宽度 */
-    margin: 0 auto 30px auto; /* 上下自动对齐，并设置底部间距 */
-    font-size: 24px;
+      width: 600px;
+      height: 400px;
+      margin: 0 auto;
+      margin-top: 12%;
+      box-sizing: border-box;
+ .login-header {
+      display: flex; /* 使用 Flexbox 布局 */
+      align-items: center; /* 使图片和文字垂直居中对齐 */
+      justify-content: center; /* 使内容水平居中对齐 */
+      width: 80%; /* 容器的宽度 */
+      margin: 0 auto 30px auto; /* 上下自动对齐，并设置底部间距 */
+      font-size: 24px;
+    h1{
+      margin-left: 10px;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
 }
 .title {
     font-size: 12px;  /* 设置较大的字体 */
@@ -49,7 +54,7 @@ export const LoginStyle = styled.div`
     
 }
 
-p img {
+.login-header img {
     width: 80px; /* 设置图片宽度 */
   }
 `

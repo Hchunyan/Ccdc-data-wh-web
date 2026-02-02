@@ -116,7 +116,7 @@ const LoginForm = () => {
   return (
     <LoginStyle>
       <div className="login">
-        <p><img src="https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg" alt=''></img> <h1>芯化数库</h1> </p>
+        <div className="login-header"><img src="https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg" alt=''></img> <h1>芯化数库</h1> </div>
         <span className='title'>芯化和云数据中心，化工产业数据、营销数据、舆情数据运营管理中心</span>
         <Form
           autoComplete="off"
