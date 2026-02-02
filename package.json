@@ -42,8 +42,9 @@
   },
   "scripts": {
     "start": "cross-env NODE_OPTIONS=--openssl-legacy-provider react-scripts start",
-    "build:dev": "cross-env GENERATE_SOURCEMAP=false REACT_APP_ENV=development react-scripts build",
+    "build:dev": "cross-env NODE_OPTIONS=--openssl-legacy-provider DISABLE_ESLINT_PLUGIN=true GENERATE_SOURCEMAP=false REACT_APP_ENV=development react-scripts build",
     "build:beta": "cross-env GENERATE_SOURCEMAP=false REACT_APP_ENV=beta react-scripts build",
+    "build:test": "cross-env NODE_OPTIONS=--openssl-legacy-provider DISABLE_ESLINT_PLUGIN=true GENERATE_SOURCEMAP=false REACT_APP_ENV=development react-scripts build",
     "build": "cross-env NODE_OPTIONS=--openssl-legacy-provider DISABLE_ESLINT_PLUGIN=true GENERATE_SOURCEMAP=false REACT_APP_ENV=production react-scripts build",
     "build:prod": "cross-env NODE_OPTIONS=--openssl-legacy-provider DISABLE_ESLINT_PLUGIN=true GENERATE_SOURCEMAP=false REACT_APP_ENV=production react-scripts build",
     "eject": "react-scripts eject"
