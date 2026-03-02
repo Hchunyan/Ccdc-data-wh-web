@@ -16,6 +16,9 @@ const IndustryChainGraph = lazy(() => import('../views/industrialChain/industryC
 const MarketEnterIcIndex = lazy(() => import('../views/marketEnterIc/index'))
 const MarketCustomerClueIndex = lazy(() => import('../views/marketCustomerClue/index'))
 const PsNumberPoolIndex = lazy(() => import('../views/psNumberPool/index'))
+const DataDashboard = lazy(() => import('../views/dataDashboard'))
+const DataOverview = lazy(() => import('../views/dataOverview'))
+const DataScreen = lazy(() => import('../views/dataScreen'))
 const routerList: PartialRouteObject[] = [
   {
     path: '',
@@ -72,6 +75,18 @@ const routerList: PartialRouteObject[] = [
       {
         path: '/psNumberPool',
         element: <PsNumberPoolIndex />
+      },
+      {
+        path: '/dataDashboard',
+        element: <DataDashboard />
+      },
+      {
+        path: '/dataOverview',
+        element: <DataOverview />
+      },
+      {
+        path: '/dataScreen',
+        element: <DataScreen />
       },
 
     ]
